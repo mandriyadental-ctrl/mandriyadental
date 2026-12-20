@@ -76,7 +76,9 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, reducedMotion }) => {
         <img
           ref={bgImageRef}
           src="/Interior.webp"
-          alt="Modern, hygiene-focused dental treatment room at Mandriya Dental Clinic"
+          alt="Modern, hygiene-focused dental treatment room at Mandriya Dental Clinic, Sundarapuram, Coimbatore"
+          width={1420}
+          height={799}
           className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
           loading="eager"
           fetchPriority="high"

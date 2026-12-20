@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { QualityStatement } from './components/QualityStatement';
@@ -8,17 +8,23 @@ import { WhyUs } from './components/WhyUs';
 import { Reviews } from './components/Reviews';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { AppointmentModal } from './components/AppointmentModal';
 import { Preloader, type PreloaderPhase } from './components/Preloader';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollTimeline } from './hooks/useScrollTimeline';
+
+const AppointmentModal = lazy(() =>
+  import('./components/AppointmentModal').then((m) => ({
+    default: m.AppointmentModal,
+  }))
+);
 
 export function App() {
   const reducedMotion = useReducedMotion();
   const scrollVelocityRef = useRef(0);
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalMounted, setModalMounted] = useState(false);
   const [selectedService, setSelectedService] = useState<string>('');
   const [preloaderPhase, setPreloaderPhase] = useState<PreloaderPhase>('counting');
 
@@ -68,6 +74,7 @@ export function App() {
 
   const openBookingModal = useCallback((serviceTitle = '') => {
     setSelectedService(serviceTitle);
+    setModalMounted(true);
     setModalOpen(true);
   }, []);
 
@@ -129,12 +136,16 @@ export function App() {
 
       <Footer onNavigate={scrollToSection} />
 
-      {/* WhatsApp Appointment Modal */}
-      <AppointmentModal
-        isOpen={modalOpen}
-        initialService={selectedService}
-        onClose={() => setModalOpen(false)}
-      />
+      {/* WhatsApp Appointment Modal (lazy-loaded on first open) */}
+      {modalMounted && (
+        <Suspense fallback={null}>
+          <AppointmentModal
+            isOpen={modalOpen}
+            initialService={selectedService}
+            onClose={() => setModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

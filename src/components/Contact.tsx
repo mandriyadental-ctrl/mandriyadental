@@ -153,7 +153,9 @@ export const Contact: React.FC<ContactProps> = ({ onBookClick, reducedMotion }) 
               <div className="overflow-hidden rounded-2xl border border-white/80 bg-white shadow-[0_22px_46px_-12px_rgba(22,50,8,0.34),0_8px_18px_-6px_rgba(36,74,14,0.22)]">
                 <img
                   src="/mandriya-dental-clinic-sundarapuram.webp"
-                  alt="Mandriya Dental Clinic storefront entrance on Madukkarai Road, Sundarapuram"
+                  alt="Mandriya Dental Clinic storefront entrance on Madukkarai Road, Sundarapuram, Coimbatore"
+                  width={1774}
+                  height={887}
                   className="aspect-[2/1] w-full object-cover object-center"
                   loading="lazy"
                   decoding="async"

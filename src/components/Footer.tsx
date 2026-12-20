@@ -29,6 +29,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           src="/Footer.webp"
           alt=""
           aria-hidden="true"
+          width={1029}
+          height={584}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
           loading="lazy"
           decoding="async"
@@ -51,6 +53,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <img
                 src="/Mandriya-logo-light.webp"
                 alt="Mandriya Dental — The Modern Dentistry"
+                width={600}
+                height={200}
                 className="h-11 w-auto object-contain sm:h-12"
                 loading="lazy"
                 decoding="async"
