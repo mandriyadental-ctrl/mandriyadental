@@ -182,7 +182,7 @@ export const QualityStatement: React.FC = () => {
 
         <div
           ref={statRef}
-          className="mt-3 flex flex-wrap items-center justify-center gap-2.5 sm:mt-3.5 sm:gap-3.5"
+          className="mt-3 grid w-full max-w-[300px] grid-cols-1 gap-2.5 sm:mt-3.5 sm:max-w-[320px] lg:max-w-[920px] lg:grid-cols-3 lg:gap-3.5"
         >
           {STAT_ITEMS.map((stat, idx) => {
             const currentValue =
@@ -202,7 +202,7 @@ export const QualityStatement: React.FC = () => {
                   delay: reducedMotion ? 0 : 0.35 + idx * 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="inline-flex items-center gap-3 rounded-full border border-[#7CB342]/25 bg-white/85 px-5 py-2.5 shadow-[0_12px_30px_-14px_rgba(62,107,28,0.25)] backdrop-blur-sm sm:px-6"
+                className="flex w-full items-center justify-center gap-3 whitespace-nowrap rounded-full border border-[#7CB342]/25 bg-white/85 px-5 py-2.5 shadow-[0_12px_30px_-14px_rgba(62,107,28,0.25)] backdrop-blur-sm sm:px-6"
               >
                 <span className="sr-only">{stat.srText}</span>
                 <span

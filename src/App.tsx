@@ -6,6 +6,7 @@ import { Services } from './components/Services';
 import { Doctor } from './components/Doctor';
 import { WhyUs } from './components/WhyUs';
 import { Reviews } from './components/Reviews';
+import { Faq } from './components/Faq';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { Preloader, type PreloaderPhase } from './components/Preloader';
@@ -127,6 +128,8 @@ export function App() {
           scrollVelocityRef={scrollVelocityRef}
           reducedMotion={reducedMotion}
         />
+
+        <Faq reducedMotion={reducedMotion} />
 
         <Contact
           onBookClick={() => openBookingModal()}
