@@ -4,12 +4,26 @@ import { IconStar } from './PremiumIcons';
 import { RevealWords } from './VisualAssets';
 
 interface ReviewsProps {
-  scrollVelocityRef: React.MutableRefObject<number>;
+  scrollVelocityRef: React.RefObject<number>;
   reducedMotion: boolean;
 }
 
-const ReviewCard: React.FC<{ review: PatientReview }> = ({ review }) => (
-  <article className="w-[310px] shrink-0 rounded-[22px] border border-[#7CB342]/22 bg-white/90 p-6 shadow-[0_14px_34px_-18px_rgba(124,179,66,0.2)] backdrop-blur-md sm:w-[360px]">
+const ROW1_ITEMS: readonly PatientReview[] = [...REVIEWS, ...REVIEWS];
+const ROW2_ITEMS: readonly PatientReview[] = [
+  ...REVIEWS.slice(3),
+  ...REVIEWS.slice(0, 3),
+  ...REVIEWS.slice(3),
+  ...REVIEWS.slice(0, 3),
+];
+
+const ReviewCard: React.FC<{ review: PatientReview; decorative?: boolean }> = ({
+  review,
+  decorative = false,
+}) => (
+  <article
+    aria-hidden={decorative || undefined}
+    className="w-[310px] shrink-0 rounded-[22px] border border-[#7CB342]/22 bg-white/90 p-6 shadow-[0_14px_34px_-18px_rgba(124,179,66,0.2)] backdrop-blur-md sm:w-[360px]"
+  >
     <div className="flex items-baseline justify-between gap-2">
       <h3 className="font-display text-base font-semibold tracking-tight text-slate-900">
         {review.theme}
@@ -36,62 +50,127 @@ export const Reviews: React.FC<ReviewsProps> = ({
   scrollVelocityRef,
   reducedMotion,
 }) => {
+  const sectionRef = useRef<HTMLElement>(null);
   const row1Ref = useRef<HTMLDivElement>(null);
   const row2Ref = useRef<HTMLDivElement>(null);
-
-  const row1Items = [...REVIEWS, ...REVIEWS];
-  const row2Items = [...REVIEWS.slice(3), ...REVIEWS.slice(0, 3), ...REVIEWS.slice(3), ...REVIEWS.slice(0, 3)];
 
   useEffect(() => {
     if (reducedMotion) return;
 
+    const r1 = row1Ref.current;
+    const r2 = row2Ref.current;
+    const section = sectionRef.current;
+    if (!r1 || !r2 || !section) return;
+
     let rafId = 0;
     let x1 = 0;
     let x2 = 0;
+    let half1 = 0;
+    let half2 = 0;
     let initialized = false;
+    let isVisible = true;
+    let lastTime = performance.now();
 
-    const baseSpeed = 0.45; // slow calm drift
+    const baseSpeed = 0.45; // slow calm drift at 60fps baseline
 
-    const tick = () => {
-      const r1 = row1Ref.current;
-      const r2 = row2Ref.current;
-      if (r1 && r2) {
-        const half1 = r1.scrollWidth / 2;
-        const half2 = r2.scrollWidth / 2;
-
-        if (!initialized && half2 > 0) {
-          x2 = -half2;
-          initialized = true;
-        }
-
-        // Speeds up subtly with Lenis scroll velocity
-        const velocityBoost = Math.min(3.5, Math.abs(scrollVelocityRef.current) * 0.08);
-        const step = baseSpeed + velocityBoost;
-
-        x1 -= step;
-        if (half1 > 0 && Math.abs(x1) >= half1) {
-          x1 += half1;
-        }
-
-        x2 += step * 0.92;
-        if (half2 > 0 && x2 >= 0) {
-          x2 -= half2;
-        }
-
-        r1.style.transform = `translate3d(${x1}px, 0, 0)`;
-        r2.style.transform = `translate3d(${x2}px, 0, 0)`;
+    const measureHalves = () => {
+      half1 = r1.scrollWidth / 2;
+      half2 = r2.scrollWidth / 2;
+      if (!initialized && half2 > 0) {
+        x2 = -half2;
+        initialized = true;
       }
-
-      rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    measureHalves();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(measureHalves)
+        : null;
+    resizeObserver?.observe(r1);
+    resizeObserver?.observe(r2);
+
+    const startLoop = () => {
+      if (rafId !== 0 || !isVisible || document.hidden) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!isVisible || document.hidden) return;
+
+      const dtFactor = Math.min(3, Math.max(0.25, (now - lastTime) / 16.667));
+      lastTime = now;
+
+      if (!initialized && half2 === 0) {
+        measureHalves();
+      }
+
+      // Speeds up subtly with Lenis scroll velocity
+      const velocityBoost = Math.min(
+        3.5,
+        Math.abs(scrollVelocityRef.current ?? 0) * 0.08
+      );
+      const step = (baseSpeed + velocityBoost) * dtFactor;
+
+      x1 -= step;
+      if (half1 > 0 && Math.abs(x1) >= half1) {
+        x1 += half1;
+      }
+
+      x2 += step * 0.92;
+      if (half2 > 0 && x2 >= 0) {
+        x2 -= half2;
+      }
+
+      r1.style.transform = `translate3d(${x1}px, 0, 0)`;
+      r2.style.transform = `translate3d(${x2}px, 0, 0)`;
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const intersectionObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible) startLoop();
+              else stopLoop();
+            },
+            { rootMargin: '200px 0px' }
+          )
+        : null;
+    intersectionObserver?.observe(section);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    startLoop();
+
+    return () => {
+      stopLoop();
+      resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [reducedMotion, scrollVelocityRef]);
 
   return (
     <section
       id="reviews"
+      ref={sectionRef}
       aria-labelledby="reviews-heading"
       className="relative overflow-hidden py-24 sm:py-28"
     >
@@ -134,8 +213,12 @@ export const Reviews: React.FC<ReviewsProps> = ({
           {/* Row 1 -> moves left */}
           <div className="overflow-hidden">
             <div ref={row1Ref} className="flex w-max items-start gap-5 will-change-transform">
-              {row1Items.map((rev, i) => (
-                <ReviewCard key={`r1-${rev.id}-${i}`} review={rev} />
+              {ROW1_ITEMS.map((rev, i) => (
+                <ReviewCard
+                  key={`r1-${rev.id}-${i}`}
+                  review={rev}
+                  decorative={i >= REVIEWS.length}
+                />
               ))}
             </div>
           </div>
@@ -143,8 +226,8 @@ export const Reviews: React.FC<ReviewsProps> = ({
           {/* Row 2 -> moves right */}
           <div className="overflow-hidden">
             <div ref={row2Ref} className="flex w-max items-start gap-5 will-change-transform">
-              {row2Items.map((rev, i) => (
-                <ReviewCard key={`r2-${rev.id}-${i}`} review={rev} />
+              {ROW2_ITEMS.map((rev, i) => (
+                <ReviewCard key={`r2-${rev.id}-${i}`} review={rev} decorative />
               ))}
             </div>
           </div>

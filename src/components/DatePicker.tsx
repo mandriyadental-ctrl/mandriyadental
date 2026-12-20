@@ -24,9 +24,11 @@ interface DatePickerProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
 }
 
-const isSundayClosed = CLINIC_CONFIG.timings.sundayHours.trim().toLowerCase() === 'closed';
+const isSundayClosed = CLINIC_CONFIG.timings.isSundayClosed;
 
 const slideVariants = {
   enter: (direction: number) => ({
@@ -48,6 +50,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   value,
   onChange,
   placeholder = 'Select a date',
+  ariaInvalid = false,
+  ariaDescribedBy,
 }) => {
   const reducedMotion = useReducedMotion();
   const today = startOfLocalDay(new Date());
@@ -172,9 +176,19 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const shiftMonth = (delta: number) => {
     if (delta < 0 && !canGoPrevMonth) return;
     const target = new Date(viewYear, viewMonth + delta, 1);
+    const targetYear = target.getFullYear();
+    const targetMonth = target.getMonth();
+    const nextFocus =
+      selectedDate &&
+      selectedDate.getFullYear() === targetYear &&
+      selectedDate.getMonth() === targetMonth &&
+      !isDateDisabled(selectedDate)
+        ? selectedDate
+        : getFirstValidDayInMonth(targetYear, targetMonth);
     setSlideDir(delta > 0 ? 1 : -1);
-    setViewYear(target.getFullYear());
-    setViewMonth(target.getMonth());
+    setViewYear(targetYear);
+    setViewMonth(targetMonth);
+    setFocusedISO(toISODate(nextFocus));
   };
 
   const shiftYear = (delta: number) => {
@@ -272,10 +286,16 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={popoverId}
+        aria-invalid={ariaInvalid || undefined}
+        aria-describedby={ariaDescribedBy}
         onClick={() => (open ? setOpen(false) : openCalendar(false))}
         onKeyDown={onTriggerKeyDown}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-left text-sm transition-colors focus:border-[#7CB342] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7CB342]/20 ${
-          open ? 'border-[#7CB342] bg-white ring-2 ring-[#7CB342]/20' : 'border-slate-200'
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-left text-sm transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
+          ariaInvalid
+            ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
+            : open
+              ? 'border-[#7CB342] bg-white ring-2 ring-[#7CB342]/20'
+              : 'border-slate-200 focus:border-[#7CB342] focus:ring-[#7CB342]/20'
         }`}
       >
         <span className={`truncate ${displayValue ? 'text-slate-900' : 'text-slate-400'}`}>

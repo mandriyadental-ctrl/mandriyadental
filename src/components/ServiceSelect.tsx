@@ -46,6 +46,10 @@ export const ServiceSelect: React.FC<ServiceSelectProps> = ({ id, value, options
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Tab' && open) {
+      setOpen(false);
+      return;
+    }
     if (e.key === 'Escape' && open) {
       // Close only the dropdown, not the whole modal
       e.stopPropagation();
@@ -65,10 +69,16 @@ export const ServiceSelect: React.FC<ServiceSelectProps> = ({ id, value, options
     }
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (open) select(options[activeIndex]);
-      else openList();
+      if (open) {
+        const chosen = options[activeIndex];
+        if (chosen !== undefined) select(chosen);
+      } else {
+        openList();
+      }
     }
   };
+
+  const activeOptionId = open ? `${listId}-option-${activeIndex}` : undefined;
 
   return (
     <div ref={wrapRef} className="relative mt-1.5" onKeyDown={onKeyDown}>
@@ -79,6 +89,7 @@ export const ServiceSelect: React.FC<ServiceSelectProps> = ({ id, value, options
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
+        aria-activedescendant={activeOptionId}
         onClick={() => (open ? setOpen(false) : openList())}
         className={`flex w-full items-center justify-between gap-2 rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-left text-sm text-slate-900 transition-colors focus:border-[#7CB342] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7CB342]/20 ${
           open ? 'border-[#7CB342] bg-white ring-2 ring-[#7CB342]/20' : 'border-slate-200'
@@ -114,6 +125,7 @@ export const ServiceSelect: React.FC<ServiceSelectProps> = ({ id, value, options
               return (
                 <li
                   key={option}
+                  id={`${listId}-option-${idx}`}
                   role="option"
                   aria-selected={selected}
                   onMouseEnter={() => setActiveIndex(idx)}

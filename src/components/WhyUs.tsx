@@ -1,10 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from '../lib/gsap';
 import { CLINIC_CONFIG } from '../data/config';
 import { BotanicalGreenBackdrop, RevealWords } from './VisualAssets';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface WhyUsProps {
   reducedMotion: boolean;
@@ -14,8 +11,14 @@ export const WhyUs: React.FC<WhyUsProps> = ({ reducedMotion }) => {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
+    if (!sectionRef.current) return;
+
+    const mm = gsap.matchMedia();
+
+    // Only animate cards on mobile/tablet (< 1024px); keep desktop cards static
+    mm.add('(max-width: 1023.98px)', () => {
       const cards = gsap.utils.toArray<HTMLElement>('.why-card', sectionRef.current);
+      if (!cards.length) return;
 
       if (reducedMotion) {
         gsap.fromTo(
@@ -59,9 +62,9 @@ export const WhyUs: React.FC<WhyUsProps> = ({ reducedMotion }) => {
           },
         }
       );
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [reducedMotion]);
 
   return (
@@ -112,7 +115,7 @@ export const WhyUs: React.FC<WhyUsProps> = ({ reducedMotion }) => {
               return (
                 <div
                   key={item.id}
-                  className={`why-card group relative isolate flex min-h-[215px] flex-col justify-between overflow-hidden rounded-2xl border border-white/85 bg-white p-6 text-slate-900 shadow-[0_22px_46px_-12px_rgba(22,50,8,0.34),0_8px_18px_-6px_rgba(36,74,14,0.22),0_0_0_1px_rgba(255,255,255,0.85)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_58px_-12px_rgba(18,44,6,0.42),0_12px_24px_-6px_rgba(32,68,12,0.28)] sm:min-h-[225px] sm:p-7 ${spanClass}`}
+                  className={`why-card group relative isolate flex min-h-[215px] flex-col justify-between overflow-hidden rounded-2xl border border-white/85 bg-white p-6 text-slate-900 shadow-[0_22px_46px_-12px_rgba(22,50,8,0.34),0_8px_18px_-6px_rgba(36,74,14,0.22),0_0_0_1px_rgba(255,255,255,0.85)] max-lg:transition-all max-lg:duration-500 max-lg:hover:-translate-y-1.5 max-lg:hover:shadow-[0_30px_58px_-12px_rgba(18,44,6,0.42),0_12px_24px_-6px_rgba(32,68,12,0.28)] sm:min-h-[225px] sm:p-7 ${spanClass}`}
                 >
                   <div
                     aria-hidden="true"
@@ -125,9 +128,11 @@ export const WhyUs: React.FC<WhyUsProps> = ({ reducedMotion }) => {
                     <img
                       src={item.image}
                       alt=""
+                      width={960}
+                      height={540}
                       loading="lazy"
                       decoding="async"
-                      className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${item.imagePosition}`}
+                      className={`h-full w-full object-cover max-lg:transition-transform max-lg:duration-700 max-lg:ease-out max-lg:group-hover:scale-105 ${item.imagePosition}`}
                     />
                   </div>
 
@@ -140,7 +145,7 @@ export const WhyUs: React.FC<WhyUsProps> = ({ reducedMotion }) => {
                     </p>
                   </div>
 
-                  <div className="relative z-10 mt-6 h-1 w-12 rounded-full bg-gradient-to-r from-[#7CB342] to-[#C5E1A5] opacity-80 transition-all duration-500 group-hover:w-20 group-hover:opacity-100" />
+                  <div className="relative z-10 mt-6 h-1 w-12 rounded-full bg-gradient-to-r from-[#7CB342] to-[#C5E1A5] opacity-80 max-lg:transition-all max-lg:duration-500 max-lg:group-hover:w-20 max-lg:group-hover:opacity-100" />
                 </div>
               );
             })}

@@ -111,11 +111,10 @@ const CurvedAccentLine: React.FC<CurvedAccentLineProps> = ({
 );
 
 /**
- * Open editorial promise section directly beneath the Hero section,
- * rendered in Playfair Display italic on the page backdrop with BlurText animations
- * and animated clinic trust stats (3000+ patients attended, 5 star rating, 100% dental satisfaction).
+ * Isolated animated stats strip so the 1.25s count-up rAF updates do not
+ * re-render the surrounding BlurText headings or CurvedAccentLine SVGs.
  */
-export const QualityStatement: React.FC = () => {
+const ClinicStatsBar: React.FC = () => {
   const statRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(statRef, { once: true, amount: 0.35 });
   const reducedMotion = useReducedMotion();
@@ -143,6 +142,72 @@ export const QualityStatement: React.FC = () => {
 
   const effectiveProgress = reducedMotion ? 1 : progress;
 
+  return (
+    <div
+      ref={statRef}
+      className="mt-3 grid w-full max-w-[300px] grid-cols-1 gap-2.5 sm:mt-3.5 sm:max-w-[320px] lg:max-w-[920px] lg:grid-cols-3 lg:gap-3.5"
+    >
+      {STAT_ITEMS.map((stat, idx) => {
+        const currentValue =
+          stat.target !== undefined ? Math.round(stat.target * effectiveProgress) : null;
+
+        return (
+          <motion.div
+            key={stat.id}
+            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={
+              reducedMotion || isInView
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 12 }
+            }
+            transition={{
+              duration: reducedMotion ? 0 : 0.6,
+              delay: reducedMotion ? 0 : 0.35 + idx * 0.08,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="flex w-full items-center justify-center gap-3 whitespace-nowrap rounded-full border border-[#7CB342]/25 bg-white/85 px-5 py-2.5 shadow-[0_12px_30px_-14px_rgba(62,107,28,0.25)] backdrop-blur-sm sm:px-6"
+          >
+            <span className="sr-only">{stat.srText}</span>
+            <span
+              aria-hidden="true"
+              className="inline-flex h-7 items-center font-display text-xl font-bold tracking-tight text-slate-900 tabular-nums sm:h-8 sm:text-2xl"
+            >
+              {currentValue !== null && <SlidingNumber value={currentValue} />}
+              {stat.suffix && (
+                <span className="ml-0.5 text-[#7CB342]">{stat.suffix}</span>
+              )}
+              {stat.stars && (
+                <span
+                  className={`${
+                    currentValue !== null ? 'ml-1.5 ' : ''
+                  }inline-flex items-center gap-0.5 text-amber-400`}
+                >
+                  {Array.from({ length: stat.stars }).map((_, starIdx) => (
+                    <IconStar key={starIdx} className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+                  ))}
+                </span>
+              )}
+            </span>
+            <span className="h-4 w-px bg-[#7CB342]/25" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="font-sans text-sm font-medium text-slate-700 sm:text-base"
+            >
+              {stat.label}
+            </span>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+};
+
+/**
+ * Open editorial promise section directly beneath the Hero section,
+ * rendered in Playfair Display italic on the page backdrop with BlurText animations
+ * and animated clinic trust stats (3000+ patients attended, 5 star rating, 100% dental satisfaction).
+ */
+export const QualityStatement: React.FC = () => {
   return (
     <section
       aria-label="Clinic Quality Promise"
@@ -180,62 +245,7 @@ export const QualityStatement: React.FC = () => {
 
         <CurvedAccentLine className="mt-4 sm:mt-5" />
 
-        <div
-          ref={statRef}
-          className="mt-3 grid w-full max-w-[300px] grid-cols-1 gap-2.5 sm:mt-3.5 sm:max-w-[320px] lg:max-w-[920px] lg:grid-cols-3 lg:gap-3.5"
-        >
-          {STAT_ITEMS.map((stat, idx) => {
-            const currentValue =
-              stat.target !== undefined ? Math.round(stat.target * effectiveProgress) : null;
-
-            return (
-              <motion.div
-                key={stat.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                animate={
-                  reducedMotion || isInView
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0, y: 12 }
-                }
-                transition={{
-                  duration: reducedMotion ? 0 : 0.6,
-                  delay: reducedMotion ? 0 : 0.35 + idx * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="flex w-full items-center justify-center gap-3 whitespace-nowrap rounded-full border border-[#7CB342]/25 bg-white/85 px-5 py-2.5 shadow-[0_12px_30px_-14px_rgba(62,107,28,0.25)] backdrop-blur-sm sm:px-6"
-              >
-                <span className="sr-only">{stat.srText}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-7 items-center font-display text-xl font-bold tracking-tight text-slate-900 tabular-nums sm:h-8 sm:text-2xl"
-                >
-                  {currentValue !== null && <SlidingNumber value={currentValue} />}
-                  {stat.suffix && (
-                    <span className="ml-0.5 text-[#7CB342]">{stat.suffix}</span>
-                  )}
-                  {stat.stars && (
-                    <span
-                      className={`${
-                        currentValue !== null ? 'ml-1.5 ' : ''
-                      }inline-flex items-center gap-0.5 text-amber-400`}
-                    >
-                      {Array.from({ length: stat.stars }).map((_, starIdx) => (
-                        <IconStar key={starIdx} className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-                      ))}
-                    </span>
-                  )}
-                </span>
-                <span className="h-4 w-px bg-[#7CB342]/25" aria-hidden="true" />
-                <span
-                  aria-hidden="true"
-                  className="font-sans text-sm font-medium text-slate-700 sm:text-base"
-                >
-                  {stat.label}
-                </span>
-              </motion.div>
-            );
-          })}
-        </div>
+        <ClinicStatsBar />
 
         <CurvedAccentLine mirrored className="mt-3 sm:mt-3.5" />
       </div>

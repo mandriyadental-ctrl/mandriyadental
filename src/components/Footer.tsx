@@ -15,7 +15,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
       onNavigate(href);
       return;
     }
-    const target = document.querySelector(href);
+    if (!href.startsWith('#')) return;
+    const targetId = href.slice(1);
+    const target = targetId ? document.getElementById(targetId) : null;
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });
     }
@@ -140,12 +142,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <br />
                 <span className="font-semibold text-white">{timings.hours}</span>
               </p>
-              {!timings.sundayHours.includes('[CONFIRM') && (
-                <p className="mt-2 text-sm text-white/90">
-                  {timings.sundayLabel}:{' '}
-                  <span className="font-semibold text-white">{timings.sundayHours}</span>
-                </p>
-              )}
+              <p className="mt-2 text-sm text-white/90">
+                {timings.sundayLabel}:{' '}
+                <span className="font-semibold text-white">{timings.sundayHours}</span>
+              </p>
             </div>
           </div>
 

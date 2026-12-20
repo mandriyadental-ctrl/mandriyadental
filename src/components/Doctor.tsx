@@ -152,7 +152,7 @@ export const Doctor: React.FC<DoctorProps> = ({ onBookClick, reducedMotion }) =>
                   Clinic Location
                 </dt>
                 <dd className="mt-1.5 font-display text-base font-semibold text-slate-900">
-                  Sundarapuram, Coimbatore
+                  {CLINIC_CONFIG.address.locality}
                 </dd>
               </div>
             </motion.dl>

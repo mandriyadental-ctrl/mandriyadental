@@ -1,4 +1,3 @@
-'use client';
 import { useEffect, useId } from 'react';
 import {
   motion,
@@ -19,6 +18,7 @@ const TRANSITION: Transition = {
 function Digit({ value, place }: { value: number; place: number }) {
   const valueRoundedToPlace = Math.floor(value / place) % 10;
   const animatedValue = useSpring(valueRoundedToPlace, TRANSITION);
+  const [measureRef, bounds] = useMeasure();
 
   useEffect(() => {
     animatedValue.set(valueRoundedToPlace);
@@ -26,39 +26,44 @@ function Digit({ value, place }: { value: number; place: number }) {
 
   return (
     <div className="relative inline-block w-[1ch] overflow-x-visible overflow-y-clip leading-none tabular-nums">
-      <div className="invisible">0</div>
-      {Array.from({ length: 10 }, (_, i) => (
-        <NumberItem key={i} mv={animatedValue} number={i} />
-      ))}
+      <div ref={measureRef} className="invisible">
+        0
+      </div>
+      {bounds.height > 0 &&
+        Array.from({ length: 10 }, (_, i) => (
+          <NumberItem
+            key={i}
+            mv={animatedValue}
+            number={i}
+            digitHeight={bounds.height}
+          />
+        ))}
     </div>
   );
 }
 
-function NumberItem({ mv, number }: { mv: MotionValue<number>; number: number }) {
+function NumberItem({
+  mv,
+  number,
+  digitHeight,
+}: {
+  mv: MotionValue<number>;
+  number: number;
+  digitHeight: number;
+}) {
   const uniqueId = useId();
-  const [ref, bounds] = useMeasure();
 
   const y = useTransform(mv, (latest) => {
-    if (!bounds.height) return 0;
     const placeValue = latest % 10;
     const offset = (10 + number - placeValue) % 10;
-    let memo = offset * bounds.height;
+    let memo = offset * digitHeight;
 
     if (offset > 5) {
-      memo -= 10 * bounds.height;
+      memo -= 10 * digitHeight;
     }
 
     return memo;
   });
-
-  // don't render the animated number until we know the height
-  if (!bounds.height) {
-    return (
-      <span ref={ref} className="invisible absolute">
-        {number}
-      </span>
-    );
-  }
 
   return (
     <motion.span
@@ -66,7 +71,6 @@ function NumberItem({ mv, number }: { mv: MotionValue<number>; number: number })
       layoutId={`${uniqueId}-${number}`}
       className="absolute inset-0 flex items-center justify-center"
       transition={TRANSITION}
-      ref={ref}
     >
       {number}
     </motion.span>

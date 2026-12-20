@@ -1,22 +1,3 @@
-export type ServiceIconName =
-  | 'stethoscope'
-  | 'crown'
-  | 'sparkles'
-  | 'layers'
-  | 'smile'
-  | 'activity'
-  | 'baby'
-  | 'wand'
-  | 'implant'
-  | 'rehab'
-  | 'shield'
-  | 'heart'
-  | 'braces'
-  | 'aligners'
-  | 'jaw'
-  | 'smile-design'
-  | 'laser';
-
 export interface DentalService {
   id: string;
   number: string;
@@ -24,11 +5,9 @@ export interface DentalService {
   description: string;
   image: string;
   imagePosition?: string;
-  icon: ServiceIconName;
-  accentColor: string;
 }
 
-export const SERVICES: DentalService[] = [
+export const SERVICES: readonly DentalService[] = [
   {
     id: 'implant-dentistry',
     number: '01',
@@ -36,8 +15,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Long-lasting dental implant solutions designed to replace missing teeth with natural-looking strength, stability and function.',
     image: '/Services/9.webp',
-    icon: 'implant',
-    accentColor: '#689F38',
   },
   {
     id: 'full-mouth-rehabilitation',
@@ -46,8 +23,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Comprehensive, individualized restorative and prosthodontic care to rebuild full oral health, bite harmony and function.',
     image: '/Services/10.webp',
-    icon: 'rehab',
-    accentColor: '#8BC34A',
   },
   {
     id: 'smile-designing',
@@ -56,8 +31,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Thoughtfully planned aesthetic treatments tailored to your facial harmony to refine tooth shape, shade and smile balance.',
     image: '/Services/16.webp',
-    icon: 'smile-design',
-    accentColor: '#7CB342',
   },
   {
     id: 'clear-aligners',
@@ -66,8 +39,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Discreet, custom-fitted removable aligners designed to gradually straighten teeth with everyday comfort and convenience.',
     image: '/Services/14.webp',
-    icon: 'aligners',
-    accentColor: '#8BC34A',
   },
   {
     id: 'dental-consultation',
@@ -77,8 +48,6 @@ export const SERVICES: DentalService[] = [
       'Comprehensive dental consultation and assessment for your oral-health concerns.',
     image: '/Services/1.webp',
     imagePosition: 'object-[center_28%]',
-    icon: 'stethoscope',
-    accentColor: '#7CB342',
   },
   {
     id: 'ceramic-crowns-bridges',
@@ -87,8 +56,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Restore and protect damaged teeth with crowns, or replace missing teeth by bridging the gap between supporting teeth.',
     image: '/Services/2.webp',
-    icon: 'crown',
-    accentColor: '#689F38',
   },
   {
     id: 'composite-bonding',
@@ -98,8 +65,6 @@ export const SERVICES: DentalService[] = [
       'Tooth-coloured composite material to improve the appearance of teeth by addressing selected chips, shape irregularities and aesthetic concerns.',
     image: '/Services/3.webp',
     imagePosition: 'object-[center_62%]',
-    icon: 'sparkles',
-    accentColor: '#8BC34A',
   },
   {
     id: 'fixed-prosthodontics',
@@ -108,8 +73,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Fixed prosthodontic solutions designed to restore dental function, structure and aesthetics.',
     image: '/Services/4.webp',
-    icon: 'layers',
-    accentColor: '#558B2F',
   },
   {
     id: 'bps-dentures',
@@ -118,8 +81,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Modern denture solutions designed to restore oral function and help patients regain confidence in their smile.',
     image: '/Services/5.webp',
-    icon: 'smile',
-    accentColor: '#7CB342',
   },
   {
     id: 'root-canal-treatment',
@@ -128,8 +89,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Treatment aimed at addressing infection or damage within a tooth while helping preserve the natural tooth.',
     image: '/Services/6.webp',
-    icon: 'activity',
-    accentColor: '#689F38',
   },
   {
     id: 'dental-care-for-children',
@@ -139,8 +98,6 @@ export const SERVICES: DentalService[] = [
       'Gentle and patient-focused dental care for younger patients.',
     image: '/Services/7.webp',
     imagePosition: 'object-[center_22%]',
-    icon: 'baby',
-    accentColor: '#8BC34A',
   },
   {
     id: 'cosmetic-dentistry',
@@ -150,8 +107,6 @@ export const SERVICES: DentalService[] = [
       'Enhance the appearance of your smile with personalized aesthetic dental solutions.',
     image: '/Services/8.webp',
     imagePosition: 'object-[center_28%]',
-    icon: 'wand',
-    accentColor: '#7CB342',
   },
   {
     id: 'general-dentistry',
@@ -160,8 +115,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Routine dental check-ups, cleanings, fillings and preventive care to keep your teeth and gums healthy every day.',
     image: '/Services/11.webp',
-    icon: 'shield',
-    accentColor: '#558B2F',
   },
   {
     id: 'geriatric-dentistry',
@@ -171,8 +124,6 @@ export const SERVICES: DentalService[] = [
       'Gentle, specialized dental care tailored to the oral-health, comfort and restorative needs of older adults.',
     image: '/Services/12.webp',
     imagePosition: 'object-[center_22%]',
-    icon: 'heart',
-    accentColor: '#7CB342',
   },
   {
     id: 'orthodontic-treatments',
@@ -181,8 +132,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Braces and alignment therapies planned to gently guide teeth and jaws into healthier, well-balanced positions.',
     image: '/Services/13.webp',
-    icon: 'braces',
-    accentColor: '#689F38',
   },
   {
     id: 'tmj-disorders',
@@ -191,8 +140,6 @@ export const SERVICES: DentalService[] = [
     description:
       'Focused diagnosis and conservative management for jaw joint pain, clicking, bite tension and temporomandibular discomfort.',
     image: '/Services/15.webp',
-    icon: 'jaw',
-    accentColor: '#558B2F',
   },
   {
     id: 'laser-dentistry',
@@ -201,7 +148,5 @@ export const SERVICES: DentalService[] = [
     description:
       'Minimally invasive dental laser procedures supporting precision soft-tissue care, reduced discomfort and smoother healing.',
     image: '/Services/17.webp',
-    icon: 'laser',
-    accentColor: '#689F38',
   },
 ];

@@ -1,12 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
+import { gsap } from '../lib/gsap';
 import { SERVICES, type DentalService } from '../data/services';
 import { IconArrowUpRight } from './PremiumIcons';
 import { BotanicalGreenSvgLayers, RevealWords } from './VisualAssets';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface ServicesProps {
   onSelectService: (serviceTitle: string) => void;
@@ -75,7 +72,7 @@ export const Services: React.FC<ServicesProps> = ({
         };
 
         const updateCardTilts = () => {
-          const trackX = (gsap.getProperty(track, 'x') as number) || 0;
+          const trackX = Number(gsap.getProperty(track, 'x')) || 0;
           const baseX = trackBaseLeft + trackX;
           for (let i = 0; i < cards.length; i++) {
             const cardCenter = baseX + cardCenters[i];
@@ -128,13 +125,17 @@ export const Services: React.FC<ServicesProps> = ({
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  const renderCard = (service: DentalService, index: number) => {
+  const renderCard = (service: DentalService) => {
     const waveGradId = `service-wave-${service.id}`;
     return (
       <article
         key={service.id}
         style={{ contain: 'layout style paint' }}
-        className="service-card-item relative flex h-[430px] w-[300px] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] will-change-transform sm:h-[450px] sm:w-[335px] lg:h-[446px] lg:w-[355px] xl:h-[466px] xl:w-[365px]"
+        className={
+          reducedMotion
+            ? 'service-card-item relative flex h-[430px] w-full flex-col overflow-hidden rounded-[24px] border border-[#7CB342]/20 bg-white shadow-[0_18px_40px_-16px_rgba(36,74,14,0.2)] sm:h-[450px] lg:h-[460px]'
+            : 'service-card-item relative flex h-[430px] w-[300px] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] will-change-transform sm:h-[450px] sm:w-[335px] lg:h-[446px] lg:w-[355px] xl:h-[466px] xl:w-[365px]'
+        }
       >
         {/* Top Text Content */}
         <div className="relative z-10 min-h-[134px] px-6 pt-5 pb-2 sm:min-h-[142px]">
@@ -155,10 +156,12 @@ export const Services: React.FC<ServicesProps> = ({
           <img
             src={service.image}
             alt={`${service.title} at Mandriya Dental Clinic, Sundarapuram, Coimbatore`}
+            width={900}
+            height={507}
             className={`h-full w-full object-cover ${
               service.imagePosition ?? 'object-center'
             }`}
-            loading={index < 4 ? 'eager' : 'lazy'}
+            loading="lazy"
             decoding="async"
           />
 
@@ -199,6 +202,7 @@ export const Services: React.FC<ServicesProps> = ({
             whileHover={reducedMotion ? undefined : { scale: 1.02 }}
             whileTap={reducedMotion ? undefined : { scale: 0.98 }}
             type="button"
+            aria-label={`Book Appointment for ${service.title}`}
             onClick={() => onSelectService(service.title)}
             className="group relative isolate flex w-full items-center justify-between gap-2.5 overflow-hidden rounded-full bg-[#F1F8E9] py-1.5 pl-5 pr-1.5 text-sm font-semibold text-[#3E6B1C] shadow-none transition-[color,box-shadow] duration-300 hover:text-white hover:shadow-[0_8px_20px_-6px_rgba(124,179,66,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7CB342] focus-visible:ring-offset-2 sm:py-2 sm:pl-6 sm:pr-2"
           >
@@ -221,11 +225,15 @@ export const Services: React.FC<ServicesProps> = ({
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="relative pt-8 pb-16 lg:py-0"
+      className={reducedMotion ? 'relative py-14 sm:py-20' : 'relative pt-8 pb-16 lg:py-0'}
     >
       <div
         ref={pinWrapRef}
-        className="flex flex-col justify-center lg:min-h-screen lg:justify-start lg:overflow-hidden lg:pt-24 lg:pb-6"
+        className={
+          reducedMotion
+            ? 'flex flex-col'
+            : 'flex flex-col justify-center lg:min-h-screen lg:justify-start lg:overflow-hidden lg:pt-24 lg:pb-6'
+        }
       >
         {/* Section Header */}
         <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
@@ -253,47 +261,59 @@ export const Services: React.FC<ServicesProps> = ({
           </div>
         </div>
 
-        {/* Cards Track: Curved arch green backdrop following the tilted cards arc */}
-        <div
-          ref={scrollWrapRef}
-          className="relative mt-6 w-full overflow-hidden py-14 sm:py-16 lg:mt-5 lg:py-12 xl:mt-8 xl:py-16"
-        >
-          <svg
-            ref={curvedBgRef}
-            viewBox="0 0 1440 520"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            style={{
-              WebkitMaskImage:
-                'linear-gradient(90deg, #000 0%, #000 40%, transparent 58%, transparent 100%)',
-              maskImage:
-                'linear-gradient(90deg, #000 0%, #000 40%, transparent 58%, transparent 100%)',
-              WebkitMaskSize: '250% 100%',
-              maskSize: '250% 100%',
-              WebkitMaskRepeat: 'no-repeat',
-              maskRepeat: 'no-repeat',
-              WebkitMaskPosition: 'var(--mask-x, 0%) 0%',
-              maskPosition: 'var(--mask-x, 0%) 0%',
-            }}
-            aria-hidden="true"
-          >
-            <BotanicalGreenSvgLayers
-              height={520}
-              clipPathD="M0,44 Q720,-22 1440,44 L1440,504 Q720,438 0,504 Z"
-            />
-          </svg>
-
+        {/* Reduced-motion: responsive multi-column grid keeping all 17 services visible & accessible */}
+        {reducedMotion ? (
           <div
-            ref={trackRef}
-            className="no-scrollbar relative z-10 flex gap-5 overflow-x-auto px-5 pb-4 snap-x snap-mandatory sm:px-8 lg:w-max lg:overflow-visible lg:px-12 lg:pb-4 will-change-transform"
+            data-services-reduced-grid
+            className="mx-auto mt-10 grid w-full max-w-[1320px] grid-cols-1 gap-6 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-3"
           >
             {SERVICES.map(renderCard)}
           </div>
-        </div>
+        ) : (
+          <>
+            {/* Cards Track: Curved arch green backdrop following the tilted cards arc */}
+            <div
+              ref={scrollWrapRef}
+              className="relative mt-6 w-full overflow-hidden py-14 sm:py-16 lg:mt-5 lg:py-12 xl:mt-8 xl:py-16"
+            >
+              <svg
+                ref={curvedBgRef}
+                viewBox="0 0 1440 520"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                style={{
+                  WebkitMaskImage:
+                    'linear-gradient(90deg, #000 0%, #000 40%, transparent 58%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(90deg, #000 0%, #000 40%, transparent 58%, transparent 100%)',
+                  WebkitMaskSize: '250% 100%',
+                  maskSize: '250% 100%',
+                  WebkitMaskRepeat: 'no-repeat',
+                  maskRepeat: 'no-repeat',
+                  WebkitMaskPosition: 'var(--mask-x, 0%) 0%',
+                  maskPosition: 'var(--mask-x, 0%) 0%',
+                }}
+                aria-hidden="true"
+              >
+                <BotanicalGreenSvgLayers
+                  height={520}
+                  clipPathD="M0,44 Q720,-22 1440,44 L1440,504 Q720,438 0,504 Z"
+                />
+              </svg>
 
-        <p className="relative z-10 px-5 pt-2 pb-2 text-center text-xs font-medium text-[#3E6B1C] sm:px-8 lg:hidden">
-          Swipe sideways to explore all {SERVICES.length} services →
-        </p>
+              <div
+                ref={trackRef}
+                className="no-scrollbar relative z-10 flex gap-5 overflow-x-auto px-5 pb-4 snap-x snap-mandatory sm:px-8 lg:w-max lg:overflow-visible lg:px-12 lg:pb-4 will-change-transform"
+              >
+                {SERVICES.map(renderCard)}
+              </div>
+            </div>
+
+            <p className="relative z-10 px-5 pt-2 pb-2 text-center text-xs font-medium text-[#3E6B1C] sm:px-8 lg:hidden">
+              Swipe sideways to explore all {SERVICES.length} services →
+            </p>
+          </>
+        )}
       </div>
     </section>
   );

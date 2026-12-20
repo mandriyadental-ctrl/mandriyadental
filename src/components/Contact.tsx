@@ -1,11 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from '../lib/gsap';
 import { buildWhatsAppLink, CLINIC_CONFIG } from '../data/config';
 import { IconArrowUpRight } from './PremiumIcons';
 import { BotanicalGreenBackdrop, RevealWords } from './VisualAssets';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface ContactProps {
   onBookClick: () => void;
@@ -58,7 +55,6 @@ export const Contact: React.FC<ContactProps> = ({ onBookClick, reducedMotion }) 
   }, [reducedMotion]);
 
   const { address, contact, timings } = CLINIC_CONFIG;
-  const hasConfirmedSunday = !timings.sundayHours.includes('[CONFIRM');
 
   const ctaPillClass =
     'contact-cta-pop group inline-flex w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-white py-1.5 pl-2.5 pr-1 text-[11px] font-semibold text-slate-950 shadow-[0_14px_28px_-10px_rgba(20,46,8,0.32)] transition-all hover:bg-[#F1F8E9] hover:shadow-[0_18px_34px_-10px_rgba(20,46,8,0.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#7CB342] sm:gap-2 sm:pl-4 sm:pr-1.5 sm:text-xs lg:gap-1.5 lg:pl-3 lg:pr-1 xl:gap-2 xl:pl-4 xl:pr-1.5 xl:text-[13px]';
@@ -171,7 +167,7 @@ export const Contact: React.FC<ContactProps> = ({ onBookClick, reducedMotion }) 
                   <dd className="mt-1 text-sm leading-relaxed text-white">
                     {address.line1}, {address.line2}
                   </dd>
-                  <p className="mt-0.5 text-xs text-[#F1F8E9]/90">{address.landmark}</p>
+                  <dd className="mt-0.5 text-xs text-[#F1F8E9]/90">{address.landmark}</dd>
                 </div>
 
                 <div className="py-3.5">
@@ -217,12 +213,10 @@ export const Contact: React.FC<ContactProps> = ({ onBookClick, reducedMotion }) 
                     {timings.weekdaysFull}:{' '}
                     <span className="font-semibold text-white">{timings.hours}</span>
                   </dd>
-                  {hasConfirmedSunday && (
-                    <p className="mt-0.5 text-sm text-white">
-                      {timings.sundayLabel}:{' '}
-                      <span className="font-semibold text-white">{timings.sundayHours}</span>
-                    </p>
-                  )}
+                  <dd className="mt-0.5 text-sm text-white">
+                    {timings.sundayLabel}:{' '}
+                    <span className="font-semibold text-white">{timings.sundayHours}</span>
+                  </dd>
                 </div>
               </dl>
             </div>

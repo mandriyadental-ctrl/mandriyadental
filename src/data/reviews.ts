@@ -4,10 +4,9 @@ export interface PatientReview {
   theme: string;
   text: string;
   source: 'Justdial' | 'Google' | 'Patient Feedback';
-  isPlaceholder?: boolean;
 }
 
-export const REVIEWS: PatientReview[] = [
+export const REVIEWS: readonly PatientReview[] = [
   {
     id: 'rev-1',
     name: 'Bexell Franklin',

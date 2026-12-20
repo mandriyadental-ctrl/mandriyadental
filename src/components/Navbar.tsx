@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { CLINIC_CONFIG } from '../data/config';
@@ -22,42 +22,86 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>(CLINIC_CONFIG.navLinks[0].href);
   const scrollSpyLockUntilRef = useRef(0);
+  const headerRef = useRef<HTMLElement>(null);
+  const mobileMenuId = useId();
 
   useEffect(() => {
+    const sections = CLINIC_CONFIG.navLinks.map((link) => ({
+      href: link.href,
+      el: document.querySelector<HTMLElement>(link.href),
+    }));
+
+    let rafId = 0;
+
     const updateActiveSection = () => {
-      setScrolled(window.scrollY > 24);
+      rafId = 0;
+      const scrollY = window.scrollY;
+      setScrolled(scrollY > 24);
 
       if (Date.now() < scrollSpyLockUntilRef.current) return;
 
-      if (window.scrollY < 40) {
+      if (scrollY < 40) {
         setActiveSection('#home');
         return;
       }
 
       const nearBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+        window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
       if (nearBottom) {
         setActiveSection(CLINIC_CONFIG.navLinks[CLINIC_CONFIG.navLinks.length - 1].href);
         return;
       }
 
-      const header = document.querySelector('header');
-      const probeY = (header ? header.getBoundingClientRect().height : 80) + 120;
+      const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 80;
+      const probeY = headerHeight + 120;
 
       let current: string = CLINIC_CONFIG.navLinks[0].href;
-      for (const link of CLINIC_CONFIG.navLinks) {
-        const section = document.querySelector(link.href);
-        if (section && section.getBoundingClientRect().top <= probeY) {
-          current = link.href;
+      for (const item of sections) {
+        const sectionEl = item.el ?? document.querySelector<HTMLElement>(item.href);
+        if (sectionEl && sectionEl.getBoundingClientRect().top <= probeY) {
+          current = item.href;
         }
       }
       setActiveSection(current);
     };
 
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    const onScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     updateActiveSection();
-    return () => window.removeEventListener('scroll', updateActiveSection);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
+
+  // Close mobile dropdown on Escape or outside click
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [mobileOpen]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -73,6 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
+      ref={headerRef}
       className={`sticky top-0 w-full px-3 pt-3 pb-2 sm:px-5 sm:pt-4 sm:pb-3 ${
         isPreloading ? 'z-[100]' : 'z-50'
       }`}
@@ -219,6 +264,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-[#F1F8E9] hover:text-[#558B2F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7CB342] lg:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
+            aria-controls={mobileMenuId}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -229,6 +275,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id={mobileMenuId}
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}

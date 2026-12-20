@@ -1,17 +1,36 @@
 import { useEffect, useRef } from 'react';
 import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { gsap, ScrollTrigger } from '../lib/gsap';
 
 interface UseLenisOptions {
   disabled?: boolean;
+  paused?: boolean;
   onVelocity?: (velocity: number) => void;
 }
 
-export function useLenis({ disabled = false, onVelocity }: UseLenisOptions = {}) {
+export function useLenis({
+  disabled = false,
+  paused = false,
+  onVelocity,
+}: UseLenisOptions = {}) {
   const lenisRef = useRef<Lenis | null>(null);
+  const pausedRef = useRef(paused);
+  const onVelocityRef = useRef(onVelocity);
+
+  useEffect(() => {
+    onVelocityRef.current = onVelocity;
+  }, [onVelocity]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (paused) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [paused]);
 
   useEffect(() => {
     if (disabled) return;
@@ -24,10 +43,13 @@ export function useLenis({ disabled = false, onVelocity }: UseLenisOptions = {})
     });
 
     lenisRef.current = lenis;
+    if (pausedRef.current) {
+      lenis.stop();
+    }
 
     lenis.on('scroll', (e: { velocity: number }) => {
       ScrollTrigger.update();
-      onVelocity?.(e.velocity);
+      onVelocityRef.current?.(e.velocity);
     });
 
     const tickerFn = (time: number) => {
@@ -43,7 +65,7 @@ export function useLenis({ disabled = false, onVelocity }: UseLenisOptions = {})
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [disabled, onVelocity]);
+  }, [disabled]);
 
   return lenisRef;
 }

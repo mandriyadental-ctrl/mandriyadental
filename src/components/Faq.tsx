@@ -58,43 +58,45 @@ export const Faq: React.FC<FaqProps> = ({ reducedMotion }) => {
                       : 'border-[#7CB342]/20 shadow-[0_10px_28px_-18px_rgba(124,179,66,0.18)] hover:border-[#7CB342]/40'
                   }`}
                 >
-                  <button
-                    type="button"
-                    id={buttonId}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => handleToggle(item.id)}
-                    className="flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7CB342] focus-visible:ring-inset sm:px-6 sm:py-5"
-                  >
-                    <h3 className="font-display text-[15px] font-semibold leading-snug text-slate-900 sm:text-lg">
-                      {item.question}
-                    </h3>
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
-                        isOpen
-                          ? 'bg-[#7CB342] text-white'
-                          : 'bg-[#F1F8E9] text-[#558B2F]'
-                      }`}
+                  <h3 className="m-0">
+                    <button
+                      type="button"
+                      id={buttonId}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => handleToggle(item.id)}
+                      className="flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7CB342] focus-visible:ring-inset sm:px-6 sm:py-5"
                     >
-                      <svg
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={1.9}
-                        strokeLinecap="round"
-                        className="h-3.5 w-3.5"
+                      <span className="font-display text-[15px] font-semibold leading-snug text-slate-900 sm:text-lg">
+                        {item.question}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+                          isOpen
+                            ? 'bg-[#7CB342] text-white'
+                            : 'bg-[#F1F8E9] text-[#558B2F]'
+                        }`}
                       >
-                        <path d="M3 8h10" />
-                        <path
-                          d="M8 3v10"
-                          className={`origin-center transition-transform duration-300 ${
-                            isOpen ? 'scale-y-0 opacity-0' : 'scale-y-100 opacity-100'
-                          }`}
-                        />
-                      </svg>
-                    </span>
-                  </button>
+                        <svg
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.9}
+                          strokeLinecap="round"
+                          className="h-3.5 w-3.5"
+                        >
+                          <path d="M3 8h10" />
+                          <path
+                            d="M8 3v10"
+                            className={`origin-center transition-transform duration-300 ${
+                              isOpen ? 'scale-y-0 opacity-0' : 'scale-y-100 opacity-100'
+                            }`}
+                          />
+                        </svg>
+                      </span>
+                    </button>
+                  </h3>
 
                   <motion.div
                     id={panelId}

@@ -1,11 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
+import { gsap } from '../lib/gsap';
 import { CLINIC_CONFIG } from '../data/config';
 import { IconArrowUpRight } from './PremiumIcons';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface HeroProps {
   onBookClick: () => void;

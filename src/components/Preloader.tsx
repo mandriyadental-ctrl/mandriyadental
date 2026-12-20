@@ -31,10 +31,17 @@ export const Preloader: React.FC<PreloaderProps> = ({
   const [backdropFading, setBackdropFading] = useState(false);
   const [flightTarget, setFlightTarget] = useState<FlightTarget | null>(null);
   const logoWrapRef = useRef<HTMLDivElement>(null);
+  const onPhaseChangeRef = useRef(onPhaseChange);
+  const initialReducedMotionRef = useRef(reducedMotion);
+  const isScrollLocked = phase !== 'done';
 
-  // Lock page scroll while preloader is active
   useEffect(() => {
-    if (phase === 'done') return;
+    onPhaseChangeRef.current = onPhaseChange;
+  }, [onPhaseChange]);
+
+  // Lock page scroll while preloader is active (runs once until preloader completes)
+  useEffect(() => {
+    if (!isScrollLocked) return;
 
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
@@ -46,24 +53,22 @@ export const Preloader: React.FC<PreloaderProps> = ({
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
     };
-  }, [phase]);
+  }, [isScrollLocked]);
 
   // Master choreography timeline matching the measured reference spec
   useEffect(() => {
-    if (phase === 'done') return;
-
     const timers: number[] = [];
 
-    if (reducedMotion) {
+    if (initialReducedMotionRef.current) {
       timers.push(
         window.setTimeout(() => {
           setBackdropFading(true);
-          onPhaseChange('landed');
+          onPhaseChangeRef.current('landed');
         }, 280)
       );
       timers.push(
         window.setTimeout(() => {
-          onPhaseChange('done');
+          onPhaseChangeRef.current('done');
         }, 520)
       );
       return () => timers.forEach((id) => window.clearTimeout(id));
@@ -112,7 +117,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
     // 1. Empty white navbar pill drops down from top
     timers.push(
       window.setTimeout(() => {
-        onPhaseChange('bar-in');
+        onPhaseChangeRef.current('bar-in');
       }, BAR_IN_AT_MS)
     );
 
@@ -120,7 +125,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
     timers.push(
       window.setTimeout(() => {
         setFlightTarget(measureNavbarLogoTarget());
-        onPhaseChange('flying');
+        onPhaseChangeRef.current('flying');
       }, FLIGHT_START_AT_MS)
     );
 
@@ -134,22 +139,20 @@ export const Preloader: React.FC<PreloaderProps> = ({
     // 4. Logo lands -> navbar wordmark & links reveal cleanly
     timers.push(
       window.setTimeout(() => {
-        onPhaseChange('landed');
+        onPhaseChangeRef.current('landed');
       }, LANDED_AT_MS)
     );
 
     // 5. Unmount preloader
     timers.push(
       window.setTimeout(() => {
-        onPhaseChange('done');
+        onPhaseChangeRef.current('done');
       }, DONE_AT_MS)
     );
 
     return () => {
       timers.forEach((id) => window.clearTimeout(id));
     };
-    // Run once on initial mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (phase === 'done') return null;

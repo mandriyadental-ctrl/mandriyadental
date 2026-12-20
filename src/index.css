@@ -50,93 +50,6 @@
   letter-spacing: -0.01em;
 }
 
-/* Signature glassmorphism card */
-.glass-card {
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 20px;
-  box-shadow: 0 12px 32px -12px rgba(27, 58, 16, 0.24);
-}
-
-.glass-card-light {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(124, 179, 66, 0.18);
-  border-radius: 20px;
-  box-shadow: 0 16px 40px -16px rgba(124, 179, 66, 0.16);
-}
-
-/* Hero vibrant apple-green gradient */
-.hero-sky-bg {
-  background: linear-gradient(
-    180deg,
-    #558B2F 0%,
-    #689F38 28%,
-    #7CB342 60%,
-    #9CCC65 88%,
-    #C5E1A5 100%
-  );
-}
-
-/* Contact / Footer deep apple-green return */
-.contact-sky-bg {
-  background: linear-gradient(
-    180deg,
-    #3A641A 0%,
-    #558B2F 48%,
-    #7CB342 100%
-  );
-}
-
-/* Idle animations for Hero tooth and wildflowers */
-@keyframes toothFloat {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-14px);
-  }
-}
-
-@keyframes flowerSway {
-  0%, 100% {
-    transform: rotate(-3deg);
-  }
-  50% {
-    transform: rotate(3.5deg);
-  }
-}
-
-@keyframes cloudDrift {
-  0%, 100% {
-    transform: translateX(0px);
-  }
-  50% {
-    transform: translateX(14px);
-  }
-}
-
-.animate-tooth-float {
-  animation: toothFloat 6s ease-in-out infinite;
-}
-
-.animate-flower-sway {
-  transform-origin: bottom center;
-  animation: flowerSway 4.8s ease-in-out infinite;
-}
-
-.animate-flower-sway-delayed {
-  transform-origin: bottom center;
-  animation: flowerSway 5.6s ease-in-out infinite -1.8s;
-}
-
-.animate-cloud-drift {
-  animation: cloudDrift 16s ease-in-out infinite;
-}
-
 /* Word reveal mask helper */
 .reveal-word-wrap {
   display: inline-block;
@@ -158,14 +71,4 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-/* Respect prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  .animate-tooth-float,
-  .animate-flower-sway,
-  .animate-flower-sway-delayed,
-  .animate-cloud-drift {
-    animation: none !important;
-  }
 }

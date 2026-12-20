@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { QualityStatement } from './components/QualityStatement';
@@ -10,6 +10,8 @@ import { Faq } from './components/Faq';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { Preloader, type PreloaderPhase } from './components/Preloader';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { buildWhatsAppLink, CLINIC_CONFIG } from './data/config';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollTimeline } from './hooks/useScrollTimeline';
@@ -26,6 +28,7 @@ export function App() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMounted, setModalMounted] = useState(false);
+  const [modalAttempt, setModalAttempt] = useState(0);
   const [selectedService, setSelectedService] = useState<string>('');
   const [preloaderPhase, setPreloaderPhase] = useState<PreloaderPhase>('counting');
 
@@ -35,6 +38,7 @@ export function App() {
 
   const lenisRef = useLenis({
     disabled: reducedMotion || preloaderPhase !== 'done',
+    paused: modalOpen,
     onVelocity: handleVelocity,
   });
 
@@ -51,7 +55,9 @@ export function App() {
         return;
       }
 
-      const target = document.querySelector<HTMLElement>(href);
+      if (!href.startsWith('#')) return;
+      const targetId = href.slice(1);
+      const target = targetId ? document.getElementById(targetId) : null;
       if (!target) return;
 
       const header = document.querySelector<HTMLElement>('header');
@@ -73,8 +79,23 @@ export function App() {
     [lenisRef, reducedMotion]
   );
 
+  // Honor deep-link URL hashes (e.g., /#doctor, /#services, /#contact) once Preloader completes
+  useEffect(() => {
+    if (preloaderPhase !== 'done') return;
+    const hash = window.location.hash;
+    if (!hash || hash === '#home') return;
+    const targetId = hash.slice(1);
+    if (!targetId || !document.getElementById(targetId)) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      scrollToSection(hash);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [preloaderPhase, scrollToSection]);
+
   const openBookingModal = useCallback((serviceTitle = '') => {
     setSelectedService(serviceTitle);
+    setModalAttempt((n) => n + 1);
     setModalMounted(true);
     setModalOpen(true);
   }, []);
@@ -141,13 +162,66 @@ export function App() {
 
       {/* WhatsApp Appointment Modal (lazy-loaded on first open) */}
       {modalMounted && (
-        <Suspense fallback={null}>
-          <AppointmentModal
-            isOpen={modalOpen}
-            initialService={selectedService}
-            onClose={() => setModalOpen(false)}
-          />
-        </Suspense>
+        <ErrorBoundary
+          resetKey={modalAttempt}
+          fallback={
+            modalOpen ? (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Booking fallback"
+                className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-md"
+              >
+                <div className="w-full max-w-md rounded-[28px] border border-[#7CB342]/20 bg-white p-6 text-center shadow-2xl">
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    Book Your Visit
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-600">
+                    The booking dialog couldn’t load. Please retry or book directly by phone or WhatsApp.
+                  </p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    <a
+                      href={CLINIC_CONFIG.contact.mobileHref}
+                      className="rounded-full bg-[#7CB342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#689F38]"
+                    >
+                      Call {CLINIC_CONFIG.contact.mobileDisplay}
+                    </a>
+                    <a
+                      href={buildWhatsAppLink()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-[#7CB342]/40 bg-[#F1F8E9] px-5 py-2.5 text-sm font-semibold text-[#3E6B1C]"
+                    >
+                      WhatsApp
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => window.location.reload()}
+                      className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Reload
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModalOpen(false)}
+                      className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null
+          }
+        >
+          <Suspense fallback={null}>
+            <AppointmentModal
+              isOpen={modalOpen}
+              initialService={selectedService}
+              onClose={() => setModalOpen(false)}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   );
