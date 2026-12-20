@@ -128,7 +128,7 @@ export const Services: React.FC<ServicesProps> = ({
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  const renderCard = (service: DentalService) => {
+  const renderCard = (service: DentalService, index: number) => {
     const waveGradId = `service-wave-${service.id}`;
     return (
       <article
@@ -154,11 +154,11 @@ export const Services: React.FC<ServicesProps> = ({
         <div className="relative mt-1 min-h-0 w-full flex-1 overflow-hidden bg-white">
           <img
             src={service.image}
-            alt={`${service.title} at Mandriya Dental Clinic`}
+            alt={`${service.title} at Mandriya Dental Clinic, Sundarapuram, Coimbatore`}
             className={`h-full w-full object-cover ${
               service.imagePosition ?? 'object-center'
             }`}
-            loading="eager"
+            loading={index < 4 ? 'eager' : 'lazy'}
             decoding="async"
           />
 

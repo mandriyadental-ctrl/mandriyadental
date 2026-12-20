@@ -1,29 +1,58 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/webp" href="/logo.webp" />
-    <link rel="apple-touch-icon" href="/logo.webp" />
-    <link rel="preload" as="image" type="image/webp" href="/Mandriya-logo.webp" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" href="/Interior.webp" fetchpriority="high" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mandriya Dental | Dentist in Sundarapuram, Coimbatore</title>
+
+    <!-- Primary SEO -->
+    <title>Dentist in Sundarapuram, Coimbatore | Mandriya Dental Clinic</title>
     <meta
       name="description"
-      content="Mandriya Dental Clinic in Sundarapuram, Coimbatore offers comprehensive, hygiene-focused dental care led by Dr. A. Manoj, BDS, MDS (Prosthodontist and Implantologist). Book your visit by call or WhatsApp."
+      content="Dental implants, root canal treatment, clear aligners, smile designing and family dental care in Sundarapuram, Coimbatore by Dr. A. Manoj, MDS (Prosthodontist). Book your visit today."
     />
+    <meta
+      name="keywords"
+      content="dentist in Sundarapuram, dental clinic Sundarapuram, dentist Coimbatore, dental implants Coimbatore, root canal treatment Coimbatore, clear aligners Coimbatore, smile designing, prosthodontist Coimbatore, Mandriya Dental"
+    />
+    <meta name="author" content="Mandriya Dental Clinic" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://mandriyadental.in/" />
     <meta name="theme-color" content="#7CB342" />
+    <meta name="format-detection" content="telephone=yes" />
+
+    <!-- Local / Geo -->
+    <meta name="geo.region" content="IN-TN" />
+    <meta name="geo.placename" content="Sundarapuram, Coimbatore" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/webp" href="/logo.webp" />
+    <link rel="apple-touch-icon" href="/logo.webp" />
+
+    <!-- Performance: preload LCP assets -->
+    <link rel="preload" as="image" type="image/webp" href="/Mandriya-logo.webp" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/Interior.webp" fetchpriority="high" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Mandriya Dental | Dentist in Sundarapuram, Coimbatore" />
+    <meta property="og:site_name" content="Mandriya Dental Clinic" />
+    <meta property="og:title" content="Mandriya Dental Clinic | Dentist in Sundarapuram, Coimbatore" />
     <meta
       property="og:description"
-      content="The Modern Dentistry. Comprehensive dental care for you and your family at No. 5N / 28, Madukkarai Road, Sundarapuram, Coimbatore."
+      content="The Modern Dentistry. Implants, root canals, aligners, smile designing and family dental care at Madukkarai Road, Sundarapuram, Coimbatore."
     />
     <meta property="og:locale" content="en_IN" />
-    <meta property="og:url" content="https://www.mandriyadental.com" />
-    <meta property="og:image" content="https://www.mandriyadental.com/og-image.jpg" />
+    <meta property="og:url" content="https://mandriyadental.in/" />
+    <meta property="og:image" content="https://mandriyadental.in/og-image.jpg" />
+    <meta property="og:image:alt" content="Mandriya Dental Clinic, Sundarapuram, Coimbatore" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Mandriya Dental Clinic | Dentist in Sundarapuram, Coimbatore" />
+    <meta
+      name="twitter:description"
+      content="Implants, root canals, aligners, smile designing and family dental care in Sundarapuram, Coimbatore."
+    />
+    <meta name="twitter:image" content="https://mandriyadental.in/og-image.jpg" />
 
     <!-- Fonts: Manrope + Inter (sans) and Playfair Display Italic (accent serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,54 +62,163 @@
       rel="stylesheet"
     />
 
-    <!-- Structured Data: LocalBusiness + Dentist -->
+    <!-- Structured Data: Dentist (LocalBusiness) + Person + WebSite -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": ["LocalBusiness", "Dentist"],
-        "name": "Mandriya Dental Clinic",
-        "alternateName": "Mandriya Dental",
-        "url": "https://www.mandriyadental.com",
-        "email": "support@mandriyadental.in",
-        "description": "The Modern Dentistry. Comprehensive dental care led by Dr. A. Manoj, BDS, MDS (Prosthodontist and Implantologist) in Sundarapuram, Coimbatore.",
-        "telephone": ["+91-9500397388", "+91-422-4618388"],
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "No. 5N / 28, Madukkarai Road, Sundarapuram (Near Axis Bank)",
-          "addressLocality": "Coimbatore",
-          "addressRegion": "Tamil Nadu",
-          "postalCode": "641024",
-          "addressCountry": "IN"
-        },
-        "openingHoursSpecification": [
+        "@graph": [
           {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": [
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday"
+            "@type": ["Dentist", "MedicalClinic"],
+            "@id": "https://mandriyadental.in/#clinic",
+            "name": "Mandriya Dental Clinic",
+            "alternateName": "Mandriya Dental",
+            "slogan": "The Modern Dentistry",
+            "description": "Comprehensive dental clinic in Sundarapuram, Coimbatore led by Dr. A. Manoj, BDS, MDS (Prosthodontist and Implantologist), offering dental implants, root canal treatment, clear aligners, smile designing, crowns and bridges, dentures and family dental care.",
+            "url": "https://mandriyadental.in/",
+            "logo": "https://mandriyadental.in/Mandriya-logo.webp",
+            "image": [
+              "https://mandriyadental.in/og-image.jpg",
+              "https://mandriyadental.in/mandriya-dental-clinic-sundarapuram.webp",
+              "https://mandriyadental.in/Interior.webp"
             ],
-            "opens": "10:30",
-            "closes": "21:00"
+            "email": "support@mandriyadental.in",
+            "telephone": "+91-9500397388",
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+91-9500397388",
+                "contactType": "appointments",
+                "areaServed": "IN",
+                "availableLanguage": ["English", "Tamil"]
+              },
+              {
+                "@type": "ContactPoint",
+                "telephone": "+91-422-4618388",
+                "contactType": "customer service",
+                "areaServed": "IN"
+              }
+            ],
+            "priceRange": "₹₹",
+            "currenciesAccepted": "INR",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "No. 5N / 28, Madukkarai Road, Sundarapuram (Near Axis Bank)",
+              "addressLocality": "Coimbatore",
+              "addressRegion": "Tamil Nadu",
+              "postalCode": "641024",
+              "addressCountry": "IN"
+            },
+            "hasMap": "https://www.google.com/maps/search/?api=1&query=Mandriya+Dental+No.+5+N%2F28+Madukkarai+Road+Sundarapuram+Coimbatore+641024",
+            "areaServed": [
+              { "@type": "Place", "name": "Sundarapuram, Coimbatore" },
+              { "@type": "City", "name": "Coimbatore" }
+            ],
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                "opens": "10:30",
+                "closes": "21:00"
+              }
+            ],
+            "medicalSpecialty": "Dentistry",
+            "isAcceptingNewPatients": true,
+            "founder": { "@id": "https://mandriyadental.in/#dr-manoj" },
+            "employee": { "@id": "https://mandriyadental.in/#dr-manoj" },
+            "availableService": [
+              { "@type": "MedicalProcedure", "name": "Dental Implants" },
+              { "@type": "MedicalProcedure", "name": "Full Mouth Rehabilitation" },
+              { "@type": "MedicalProcedure", "name": "Smile Designing" },
+              { "@type": "MedicalProcedure", "name": "Clear Aligners" },
+              { "@type": "MedicalProcedure", "name": "Dental Consultation" },
+              { "@type": "MedicalProcedure", "name": "Ceramic Crowns and Bridges" },
+              { "@type": "MedicalProcedure", "name": "Composite Bonding" },
+              { "@type": "MedicalProcedure", "name": "Fixed Prosthodontics" },
+              { "@type": "MedicalProcedure", "name": "BPS Dentures" },
+              { "@type": "MedicalProcedure", "name": "Root Canal Treatment" },
+              { "@type": "MedicalProcedure", "name": "Pediatric Dental Care" },
+              { "@type": "MedicalProcedure", "name": "Cosmetic Dentistry" },
+              { "@type": "MedicalProcedure", "name": "General Dentistry" },
+              { "@type": "MedicalProcedure", "name": "Geriatric Dentistry" },
+              { "@type": "MedicalProcedure", "name": "Orthodontic Treatment" },
+              { "@type": "MedicalProcedure", "name": "TMJ Disorder Treatment" },
+              { "@type": "MedicalProcedure", "name": "Laser Dentistry" }
+            ],
+            "sameAs": ["https://www.instagram.com/mandriya_dental/"]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://mandriyadental.in/#dr-manoj",
+            "name": "Dr. A. Manoj",
+            "honorificPrefix": "Dr.",
+            "honorificSuffix": "BDS, MDS",
+            "jobTitle": "Prosthodontist and Implantologist",
+            "image": "https://mandriyadental.in/Dr.Manoj.webp",
+            "worksFor": { "@id": "https://mandriyadental.in/#clinic" },
+            "hasCredential": {
+              "@type": "EducationalOccupationalCredential",
+              "credentialCategory": "Dental Council Registration",
+              "identifier": "30588"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://mandriyadental.in/#website",
+            "url": "https://mandriyadental.in/",
+            "name": "Mandriya Dental Clinic",
+            "inLanguage": "en-IN",
+            "publisher": { "@id": "https://mandriyadental.in/#clinic" }
           }
-        ],
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "5.0",
-          "bestRating": "5",
-          "ratingCount": "16"
-        },
-        "sameAs": [
-          "https://www.instagram.com/mandriya_dental/"
         ]
       }
     </script>
   </head>
   <body class="bg-[#F1F8E9] text-slate-900 antialiased selection:bg-[#7CB342] selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        Static, crawler-readable summary. React replaces this on load, so it is
+        only seen by bots and link-preview scrapers that do not run JavaScript.
+      -->
+      <div style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">
+        <h1>Mandriya Dental Clinic — Dentist in Sundarapuram, Coimbatore</h1>
+        <p>
+          Comprehensive dental care for you and your family, led by Dr. A. Manoj, BDS, MDS
+          (Prosthodontist and Implantologist), Dental Council Reg. No. 30588.
+        </p>
+        <h2>Dental Services</h2>
+        <ul>
+          <li>Implant Dentistry</li>
+          <li>Full Mouth Rehabilitation</li>
+          <li>Smile Designing</li>
+          <li>Clear Aligners</li>
+          <li>Dental Consultation</li>
+          <li>Ceramic Crowns &amp; Bridges</li>
+          <li>Composite Bonding</li>
+          <li>Fixed Prosthodontics</li>
+          <li>BPS Dentures</li>
+          <li>Root Canal Treatment</li>
+          <li>Dental Care for Children</li>
+          <li>Cosmetic Dentistry</li>
+          <li>General Dentistry</li>
+          <li>Geriatric Dentistry</li>
+          <li>Orthodontic Treatments</li>
+          <li>TMJ Disorders</li>
+          <li>Laser Dentistry</li>
+        </ul>
+        <h2>Visit Us</h2>
+        <address>
+          No. 5N / 28, Madukkarai Road, Sundarapuram, Coimbatore - 641024 (Near Axis Bank).
+          Mobile: <a href="tel:+919500397388">95003 97388</a> ·
+          Landline: <a href="tel:+914224618388">0422 461 8388</a> ·
+          Email: <a href="mailto:support@mandriyadental.in">support@mandriyadental.in</a>
+        </address>
+        <p>Open Monday – Saturday, 10:30 AM – 9:00 PM. Sunday closed.</p>
+      </div>
+    </div>
+    <noscript>
+      Mandriya Dental Clinic, Sundarapuram, Coimbatore. Please enable JavaScript to view the full
+      website, or call 95003 97388 to book an appointment.
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
