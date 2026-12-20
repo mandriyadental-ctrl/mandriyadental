@@ -3,49 +3,6 @@
  * Keep all clinic text, contact details, and timings here so they are easy to edit.
  */
 
-export interface DoctorProfile {
-  id: string;
-  name: string;
-  qualification: string;
-  fullName: string;
-  role: string;
-  registrationNumber: string | null;
-  registrationLabel: string | null;
-  bio: string;
-  photoPath: string | null;
-  showLocation: boolean;
-  showBookButton: boolean;
-}
-
-const DOCTORS: readonly DoctorProfile[] = [
-  {
-    id: 'manoj',
-    name: 'Dr. A. Manoj',
-    qualification: 'BDS, MDS',
-    fullName: 'Dr. A. Manoj',
-    role: 'Prosthodontist and Implantologist',
-    registrationNumber: '30588',
-    registrationLabel: 'Dental Council Reg. No. 30588',
-    bio: 'Led by Dr. A. Manoj, Mandriya Dental focuses on clear communication, gentle chairside care, and personalized treatment plans tailored to each patient’s oral health needs.',
-    photoPath: '/Dr.Manoj.webp',
-    showLocation: true,
-    showBookButton: true,
-  },
-  {
-    id: 'prem-nivas',
-    name: 'Dr. Prem Nivas',
-    qualification: 'BDS',
-    fullName: 'Dr. Prem Nivas',
-    role: 'Associate Dentist',
-    registrationNumber: null,
-    registrationLabel: null,
-    bio: 'Dr. Prem Nivas, is an Associate Dentist at Mandriya Dental, dedicated to providing compassionate, patient-centered dental care with a focus on comfort, prevention, and long-term oral health.',
-    photoPath: '/Dr.PremNivas.webp',
-    showLocation: false,
-    showBookButton: false,
-  },
-];
-
 export const SUNDAY_TIMINGS = 'Closed';
 
 export const CLINIC_CONFIG = {
@@ -101,8 +58,16 @@ export const CLINIC_CONFIG = {
     badgeLabel: '5.0 / 5 · 16 ratings on Justdial',
   },
 
-  doctor: DOCTORS[0],
-  doctors: DOCTORS,
+  doctor: {
+    name: 'Dr. A. Manoj',
+    qualification: 'BDS, MDS',
+    fullName: 'Dr. A. Manoj',
+    role: 'Prosthodontist and Implantologist',
+    registrationNumber: '30588',
+    registrationLabel: 'Dental Council Reg. No. 30588',
+    bio: 'Led by Dr. A. Manoj (Prosthodontist and Implantologist), Mandriya Dental focuses on clear communication, gentle chairside care, and personalized treatment plans tailored to each patient’s oral health needs.',
+    photoPath: '/Dr.Manoj.webp' as string | null,
+  },
 
   whyChooseUs: [
     {
@@ -150,7 +115,7 @@ export const CLINIC_CONFIG = {
   navLinks: [
     { label: 'Home', href: '#home' },
     { label: 'Services', href: '#services' },
-    { label: 'Doctors', href: '#doctor' },
+    { label: 'Doctor', href: '#doctor' },
     { label: 'About', href: '#why-us' },
     { label: 'Reviews', href: '#reviews' },
     { label: 'Contact', href: '#contact' },
