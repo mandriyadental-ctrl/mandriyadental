@@ -281,7 +281,7 @@ export const Services: React.FC<ServicesProps> = ({
         className={
           reducedMotion
             ? 'service-card-item relative flex h-[430px] w-full flex-col overflow-hidden rounded-[24px] border border-[#7CB342]/20 bg-white shadow-[0_18px_40px_-16px_rgba(36,74,14,0.2)] sm:h-[450px] lg:h-[460px]'
-            : 'service-card-item relative flex h-[clamp(344px,47svh,412px)] w-[min(296px,calc(100cqw-40px))] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_18px_36px_-12px_rgba(22,50,8,0.34),0_6px_14px_-6px_rgba(36,74,14,0.2)] sm:h-[450px] sm:w-[335px] sm:shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] lg:h-[446px] lg:w-[355px] xl:h-[466px] xl:w-[365px]'
+            : 'service-card-item relative flex h-[clamp(344px,47svh,412px)] w-[min(296px,calc(100cqw-40px))] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_18px_36px_-12px_rgba(22,50,8,0.34),0_6px_14px_-6px_rgba(36,74,14,0.2)] sm:h-[450px] sm:w-[335px] sm:shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] lg:h-[clamp(390px,54svh,446px)] lg:w-[355px] xl:h-[clamp(410px,55svh,462px)] xl:w-[365px]'
         }
       >
         {/* Top Text Content */}
@@ -379,7 +379,7 @@ export const Services: React.FC<ServicesProps> = ({
         className={
           reducedMotion
             ? 'flex flex-col'
-            : 'services-pin-wrap flex min-h-[100svh] flex-col justify-center overflow-hidden pt-[84px] pb-3 sm:pt-24 sm:pb-6 lg:min-h-screen lg:justify-start lg:pt-24 lg:pb-6'
+            : 'services-pin-wrap flex min-h-[100svh] flex-col justify-center overflow-hidden pt-[84px] pb-3 sm:pt-24 sm:pb-6 lg:min-h-screen lg:justify-center lg:pt-24 lg:pb-5'
         }
       >
         {/* Section Header */}
@@ -421,7 +421,7 @@ export const Services: React.FC<ServicesProps> = ({
             {/* Cards Track: Curved arch green backdrop following the tilted cards arc */}
             <div
               ref={scrollWrapRef}
-              className="@container relative mt-1 w-full overflow-x-clip pt-9 pb-14 min-[390px]:mt-2 min-[390px]:pt-10 min-[390px]:pb-16 sm:mt-5 sm:pt-14 sm:pb-16 lg:mt-5 lg:py-12 xl:mt-8 xl:py-16"
+              className="@container relative mt-1 w-full overflow-x-clip pt-9 pb-14 min-[390px]:mt-2 min-[390px]:pt-10 min-[390px]:pb-16 sm:mt-5 sm:pt-14 sm:pb-16 lg:mt-3 lg:pt-10 lg:pb-12 xl:mt-5 xl:pt-12 xl:pb-14"
             >
               <svg
                 ref={curvedBgRef}
@@ -451,16 +451,16 @@ export const Services: React.FC<ServicesProps> = ({
               <div
                 ref={trackRef}
                 data-lenis-prevent-horizontal
-                className="services-track no-scrollbar relative z-10 flex w-max gap-4 overflow-visible px-[max(20px,calc(50cqw-148px))] pb-0 will-change-transform sm:gap-5 sm:px-[max(32px,calc(50cqw-167.5px))] lg:px-12 lg:pb-4"
+                className="services-track no-scrollbar relative z-10 flex w-max gap-4 overflow-visible px-[max(20px,calc(50cqw-148px))] pb-0 will-change-transform sm:gap-5 sm:px-[max(32px,calc(50cqw-167.5px))] lg:px-12"
               >
                 {SERVICES.map(renderCard)}
               </div>
             </div>
 
-            {/* Mobile & Tablet Live Scroll Progress Cue */}
-            <div className="relative z-10 mx-auto w-full max-w-[360px] px-5 pt-1 pb-1 sm:max-w-[420px] sm:px-8 lg:hidden">
+            {/* Live Scroll Progress Cue across all screen sizes */}
+            <div className="relative z-10 mx-auto w-full max-w-[360px] px-5 pt-1 pb-1 sm:max-w-[440px] sm:px-8 lg:max-w-[520px] lg:pt-2">
               <div className="services-cue-scroll flex flex-col items-center gap-1.5">
-                <div className="flex w-full items-center justify-between text-xs font-medium text-[#3E6B1C]">
+                <div className="flex w-full items-center justify-between text-xs font-medium text-[#3E6B1C] lg:text-[13px]">
                   <span>Scroll to explore all {SERVICES.length} services</span>
                   <span
                     ref={counterRef}
@@ -471,7 +471,7 @@ export const Services: React.FC<ServicesProps> = ({
                 </div>
                 <div
                   aria-hidden="true"
-                  className="h-1 w-full overflow-hidden rounded-full bg-[#7CB342]/20"
+                  className="h-1 w-full overflow-hidden rounded-full bg-[#7CB342]/20 lg:h-1.5"
                 >
                   <div
                     ref={progressFillRef}

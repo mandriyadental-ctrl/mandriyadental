@@ -97,56 +97,69 @@ export const WhyUs: React.FC<WhyUsProps> = ({ reducedMotion }) => {
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6">
             {CLINIC_CONFIG.whyChooseUs.map((item, idx) => {
-              // Balanced 6-column bento: first 3 span 2 cols each; last 2 span 3 cols each on desktop
+              // Balanced responsive bento:
+              // - Mobile (< 640px): single column stack
+              // - Tablet (640px–1023px): 2 + 2 + 1 full-width feature card (no orphan gap)
+              // - Desktop (>= 1024px): 6-column bento (3 cards x 2 cols, 2 cards x 3 cols)
               const isWide = idx >= 3;
-              const spanClass = isWide ? 'lg:col-span-3' : 'lg:col-span-2';
-              const textWidthClass = isWide
-                ? 'max-w-[50%] lg:max-w-[42%]'
-                : 'max-w-[50%]';
-              const imageWidthClass = isWide
-                ? 'w-[62%] lg:w-[64%]'
-                : 'w-[62%]';
-              const fadeMask = isWide
-                ? 'linear-gradient(to right, transparent 0%, transparent 12%, rgba(0, 0, 0, 0.55) 20%, #000 28%)'
-                : 'linear-gradient(to right, transparent 0%, transparent 18%, rgba(0, 0, 0, 0.55) 30%, #000 42%)';
+              const isLastCard = idx === CLINIC_CONFIG.whyChooseUs.length - 1;
+              const spanClass = isLastCard
+                ? 'sm:col-span-2 lg:col-span-3'
+                : isWide
+                  ? 'lg:col-span-3'
+                  : 'lg:col-span-2';
+              const textWidthClass = '@[365px]:max-w-[54%] @[480px]:max-w-[46%]';
+              const imageWidthClass = '@[365px]:w-[58%] @[480px]:w-[62%]';
 
               return (
-                <div
+                <article
                   key={item.id}
-                  className={`why-card group relative isolate flex min-h-[215px] flex-col justify-between overflow-hidden rounded-2xl border border-white/85 bg-white p-6 text-slate-900 shadow-[0_22px_46px_-12px_rgba(22,50,8,0.34),0_8px_18px_-6px_rgba(36,74,14,0.22),0_0_0_1px_rgba(255,255,255,0.85)] max-lg:transition-all max-lg:duration-500 max-lg:hover:-translate-y-1.5 max-lg:hover:shadow-[0_30px_58px_-12px_rgba(18,44,6,0.42),0_12px_24px_-6px_rgba(32,68,12,0.28)] sm:min-h-[225px] sm:p-7 ${spanClass}`}
+                  className={`why-card @container group relative isolate flex overflow-hidden rounded-2xl border border-white/85 bg-white text-slate-900 shadow-[0_22px_46px_-12px_rgba(22,50,8,0.34),0_8px_18px_-6px_rgba(36,74,14,0.22),0_0_0_1px_rgba(255,255,255,0.85)] max-lg:transition-all max-lg:duration-500 max-lg:hover:-translate-y-1.5 max-lg:hover:shadow-[0_30px_58px_-12px_rgba(18,44,6,0.42),0_12px_24px_-6px_rgba(32,68,12,0.28)] ${spanClass}`}
                 >
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-y-0 right-0 z-0 overflow-hidden ${imageWidthClass}`}
-                    style={{
-                      WebkitMaskImage: fadeMask,
-                      maskImage: fadeMask,
-                    }}
-                  >
-                    <img
-                      src={item.image}
-                      alt=""
-                      width={960}
-                      height={540}
-                      loading="lazy"
-                      decoding="async"
-                      className={`h-full w-full object-cover max-lg:transition-transform max-lg:duration-700 max-lg:ease-out max-lg:group-hover:scale-105 ${item.imagePosition}`}
-                    />
-                  </div>
+                  <div className="relative flex w-full flex-col justify-between @[365px]:min-h-[225px]">
+                    {/* Text Content */}
+                    <div
+                      className={`relative z-10 flex flex-1 flex-col justify-between p-5 pb-3 @[365px]:p-6 @[480px]:p-7 ${textWidthClass}`}
+                    >
+                      <div>
+                        <h3 className="font-display text-[1.15rem] font-semibold leading-snug text-slate-900 sm:text-xl">
+                          {item.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+                          {item.description}
+                        </p>
+                      </div>
 
-                  <div className={`relative z-10 ${textWidthClass}`}>
-                    <h3 className="font-display text-lg font-semibold leading-snug text-slate-900 sm:text-xl">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
-                      {item.description}
-                    </p>
-                  </div>
+                      <div className="mt-4 h-1 w-12 rounded-full bg-gradient-to-r from-[#7CB342] to-[#C5E1A5] opacity-80 max-lg:transition-all max-lg:duration-500 max-lg:group-hover:w-20 max-lg:group-hover:opacity-100 @[365px]:mt-6" />
+                    </div>
 
-                  <div className="relative z-10 mt-6 h-1 w-12 rounded-full bg-gradient-to-r from-[#7CB342] to-[#C5E1A5] opacity-80 max-lg:transition-all max-lg:duration-500 max-lg:group-hover:w-20 max-lg:group-hover:opacity-100" />
-                </div>
+                    {/* Photo Slot: Full-bleed feathered bottom banner on compact cards, side-feathered panel on wide cards */}
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none relative z-0 h-[155px] w-full shrink-0 overflow-hidden bg-[#F1F8E9] @[365px]:absolute @[365px]:inset-y-0 @[365px]:right-0 @[365px]:h-auto ${imageWidthClass}`}
+                    >
+                      <img
+                        src={item.image}
+                        alt=""
+                        width={960}
+                        height={540}
+                        loading="lazy"
+                        decoding="async"
+                        className={`h-full w-full object-cover max-lg:transition-transform max-lg:duration-700 max-lg:ease-out max-lg:group-hover:scale-105 ${item.imagePosition}`}
+                      />
+                      {/* Soft vertical fade from white text into bottom photo on compact cards */}
+                      <div className="absolute inset-x-0 top-0 h-11 bg-gradient-to-b from-white via-white/70 to-transparent @[365px]:hidden" />
+                      {/* Soft horizontal fade from white text into right photo on wide cards */}
+                      <div
+                        className={`absolute inset-y-0 left-0 hidden bg-gradient-to-r from-white via-white/80 to-transparent @[365px]:block ${
+                          isWide ? 'w-[34%]' : 'w-[42%]'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </article>
               );
             })}
           </div>
