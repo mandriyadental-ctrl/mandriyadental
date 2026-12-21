@@ -73,7 +73,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, reducedMotion }) => {
         <img
           ref={bgImageRef}
           src="/Interior.webp"
-          alt="Modern, hygiene-focused dental treatment room at Mandriya Dental Clinic, Sundarapuram, Coimbatore"
+          alt="Modern treatment room at Mandriya Dental Clinic, a dental clinic in Sundarapuram, Coimbatore"
           width={1420}
           height={799}
           className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
@@ -124,7 +124,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, reducedMotion }) => {
               className="font-display text-[2.45rem] font-semibold leading-[1.08] tracking-[-0.025em] text-white drop-shadow-[0_4px_24px_rgba(18,38,9,0.38)] sm:text-[3.5rem] lg:text-[4.65rem]"
             >
               <span className="sr-only">
-                Mandriya Dental Clinic, Dentist in Sundarapuram, Coimbatore —{' '}
+                Best Dental Clinic in Coimbatore — Mandriya The Modern Dentistry:{' '}
               </span>
               Modern{' '}
               <span className="font-serif-italic font-normal text-white">

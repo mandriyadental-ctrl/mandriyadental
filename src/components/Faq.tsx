@@ -37,7 +37,7 @@ export const Faq: React.FC<FaqProps> = ({ reducedMotion }) => {
               />
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
-              Quick answers about our clinic in Sundarapuram, Coimbatore, available
+              Quick answers about our dental clinic in Sundarapuram, Coimbatore, available
               treatments, opening hours, and booking your visit.
             </p>
           </div>

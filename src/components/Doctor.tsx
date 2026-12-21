@@ -78,7 +78,7 @@ export const Doctor: React.FC<DoctorProps> = ({ onBookClick, reducedMotion }) =>
                     {doctor.photoPath ? (
                       <img
                         src={doctor.photoPath}
-                        alt={`${doctor.fullName}, ${doctor.role} at Mandriya Dental Clinic, Sundarapuram, Coimbatore`}
+                        alt={`${doctor.fullName}, ${doctor.qualification} — Dentist in Sundarapuram, Coimbatore at Mandriya Dental Clinic`}
                         width={1025}
                         height={1535}
                         className="h-full w-full object-cover object-top"

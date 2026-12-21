@@ -184,7 +184,7 @@ export const Reviews: React.FC<ReviewsProps> = ({
             <RevealWords
               segments={[
                 { text: 'Trusted by' },
-                { text: 'Our Patients', italic: true, className: 'text-[#7CB342]' },
+                { text: 'Coimbatore Patients', italic: true, className: 'text-[#7CB342]' },
               ]}
             />
           </h2>

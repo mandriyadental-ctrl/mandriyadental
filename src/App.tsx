@@ -62,10 +62,7 @@ export function App() {
 
       const header = document.querySelector<HTMLElement>('header');
       const headerHeight = header ? header.getBoundingClientRect().height : 80;
-      const isPinnedServices =
-        targetId === 'services' &&
-        !reducedMotion &&
-        (window.innerWidth >= 1024 || window.innerHeight >= 540);
+      const isPinnedServices = targetId === 'services' && !reducedMotion;
       const targetTop = Math.max(
         0,
         target.getBoundingClientRect().top +

@@ -86,14 +86,14 @@ export const WhyUs: React.FC<WhyUsProps> = ({ reducedMotion }) => {
             >
               <RevealWords
                 segments={[
-                  { text: 'Thoughtful Care,' },
-                  { text: 'Every Visit', italic: true, className: 'text-[#F1F8E9]' },
+                  { text: 'Why Choose Our' },
+                  { text: 'Dentist in Coimbatore', italic: true, className: 'text-[#F1F8E9]' },
                 ]}
               />
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-white/90 sm:text-base">
-              From your first consultation to follow-up care, we keep every visit calm,
-              hygienic, and easy to schedule.
+              Patients searching for the best dentist in Coimbatore choose Mandriya The Modern
+              Dentistry for calm, hygienic visits and personalized care.
             </p>
           </div>
 

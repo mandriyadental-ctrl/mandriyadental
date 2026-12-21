@@ -177,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <img
             data-navbar-logo
             src="/Mandriya-logo.webp"
-            alt="Mandriya Dental — The Modern Dentistry"
+            alt="Mandriya The Modern Dentistry — Dental Clinic in Coimbatore"
             width={600}
             height={200}
             className="h-9 w-auto object-contain sm:h-11"

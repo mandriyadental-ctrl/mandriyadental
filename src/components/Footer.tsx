@@ -8,6 +8,11 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { address, contact, timings, footer, navLinks } = CLINIC_CONFIG;
+  const footerLinks = [
+    ...navLinks.slice(0, -1),
+    { label: 'FAQ', href: '#faq' },
+    navLinks[navLinks.length - 1],
+  ];
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -49,12 +54,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         />
 
         <div className="relative z-10">
+          <h2 className="sr-only">Clinic Links, Contact Details and Hours</h2>
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
             {/* Brand */}
             <div className="lg:col-span-4">
               <img
                 src="/Mandriya-logo-light.webp"
-                alt="Mandriya Dental — The Modern Dentistry"
+                alt="Mandriya The Modern Dentistry — Mandriya Dental Clinic, Coimbatore"
                 width={600}
                 height={200}
                 className="h-11 w-auto object-contain sm:h-12"
@@ -62,8 +68,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 decoding="async"
               />
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#DCEDC8]/85">
-                {CLINIC_CONFIG.fullName} — {CLINIC_CONFIG.tagline}. Comprehensive,
-                hygiene-focused dental care in Sundarapuram, Coimbatore.
+                Mandriya The Modern Dentistry — a hygiene-focused dental clinic in
+                Sundarapuram, Coimbatore, offering personalized care by a trusted dentist in
+                Coimbatore.
               </p>
               <a
                 href={contact.instagramUrl}
@@ -85,7 +92,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 Quick Links
               </h3>
               <ul className="mt-4 space-y-2.5">
-                {navLinks.map((link) => (
+                {footerLinks.map((link) => (
                   <li key={link.href}>
                     <a
                       href={link.href}

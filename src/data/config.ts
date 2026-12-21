@@ -8,7 +8,7 @@ export const CLINIC_CONFIG = {
   ghostWord: 'Mandriya',
   tagline: 'The Modern Dentistry',
   heroDescription:
-    'Comprehensive dental care for you and your family, with personalized treatment focused on your oral health, comfort and smile.',
+    'Your trusted destination for the best dental clinic in Coimbatore — comprehensive, personalized care in Sundarapuram for your oral health and smile.',
 
   address: {
     line1: 'No. 5N / 28, Madukkarai Road',
@@ -51,7 +51,7 @@ export const CLINIC_CONFIG = {
     fullName: 'Dr. A. Manoj',
     role: 'Prosthodontist and Implantologist',
     registrationLabel: 'Dental Council Reg. No. 30588',
-    bio: 'Led by Dr. A. Manoj (Prosthodontist and Implantologist), Mandriya Dental focuses on clear communication, gentle chairside care, and personalized treatment plans tailored to each patient’s oral health needs.',
+    bio: 'Led by Dr. A. Manoj, BDS, MDS (Prosthodontist and Implantologist), our dental clinic in Sundarapuram focuses on clear communication, gentle chairside care, and personalized treatment plans for patients looking for a trusted dentist in Coimbatore.',
     photoPath: '/Dr.Manoj.webp' as string | null,
   },
 

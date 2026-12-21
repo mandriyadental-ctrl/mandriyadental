@@ -99,15 +99,16 @@ export const Contact: React.FC<ContactProps> = ({ onBookClick, reducedMotion }) 
               >
                 <RevealWords
                   segments={[
-                    { text: 'Visit' },
-                    { text: 'Mandriya Dental', italic: true, className: 'text-[#F1F8E9]' },
+                    { text: 'Visit Our' },
+                    { text: 'Dental Clinic', italic: true, className: 'text-[#F1F8E9]' },
                     { text: 'in Sundarapuram' },
                   ]}
                 />
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/90 sm:text-[15px]">
-                Conveniently located on Madukkarai Road near Axis Bank. Schedule your visit
-                by phone or WhatsApp.
+                Conveniently located on Madukkarai Road near Axis Bank for anyone searching
+                for a dentist in Sundarapuram or Coimbatore. Schedule your visit by phone or
+                WhatsApp.
               </p>
             </div>
 
@@ -150,7 +151,7 @@ export const Contact: React.FC<ContactProps> = ({ onBookClick, reducedMotion }) 
               <div className="overflow-hidden rounded-2xl border border-white/80 bg-white shadow-[0_22px_46px_-12px_rgba(22,50,8,0.34),0_8px_18px_-6px_rgba(36,74,14,0.22)]">
                 <img
                   src="/mandriya-dental-clinic-sundarapuram.webp"
-                  alt="Mandriya Dental Clinic storefront entrance on Madukkarai Road, Sundarapuram, Coimbatore"
+                  alt="Mandriya Dental Clinic storefront — dental clinic in Sundarapuram on Madukkarai Road, Coimbatore"
                   width={1774}
                   height={887}
                   className="aspect-[2/1] w-full object-cover object-center"

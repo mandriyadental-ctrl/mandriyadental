@@ -86,17 +86,14 @@ export const Services: React.FC<ServicesProps> = ({
 
       const mm = gsap.matchMedia();
 
-      // Pinned horizontal scroll with 3.2-degree tilt straightening at center
-      // across desktop and mobile/tablet (with graceful fallback on ultra-short landscape phones)
+      // Pinned horizontal scroll with 3.2-degree tilt straightening at center across all screen sizes
       mm.add(
         {
           isDesktop: '(min-width: 1024px)',
-          isCompactPinned: '(max-width: 1023.98px) and (min-height: 540px)',
+          isCompact: '(max-width: 1023.98px)',
         },
         (context) => {
-          const { isDesktop = false, isCompactPinned = false } =
-            context.conditions ?? {};
-          if (!isDesktop && !isCompactPinned) return;
+          const { isDesktop = false } = context.conditions ?? {};
 
           const track = trackRef.current;
           const pinWrap = pinWrapRef.current;
@@ -281,7 +278,7 @@ export const Services: React.FC<ServicesProps> = ({
         className={
           reducedMotion
             ? 'service-card-item relative flex h-[430px] w-full flex-col overflow-hidden rounded-[24px] border border-[#7CB342]/20 bg-white shadow-[0_18px_40px_-16px_rgba(36,74,14,0.2)] sm:h-[450px] lg:h-[460px]'
-            : 'service-card-item relative flex h-[clamp(344px,47svh,412px)] w-[min(296px,calc(100cqw-40px))] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_18px_36px_-12px_rgba(22,50,8,0.34),0_6px_14px_-6px_rgba(36,74,14,0.2)] sm:h-[450px] sm:w-[335px] sm:shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] lg:h-[clamp(390px,54svh,446px)] lg:w-[355px] xl:h-[clamp(410px,55svh,462px)] xl:w-[365px]'
+            : 'service-card-item relative flex h-[clamp(344px,47svh,412px)] w-[min(296px,calc(100cqw-40px))] shrink-0 flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_18px_36px_-12px_rgba(22,50,8,0.34),0_6px_14px_-6px_rgba(36,74,14,0.2)] sm:h-[450px] sm:w-[335px] sm:shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] lg:h-[clamp(390px,54svh,446px)] lg:w-[355px] xl:h-[clamp(410px,55svh,462px)] xl:w-[365px]'
         }
       >
         {/* Top Text Content */}
@@ -394,16 +391,16 @@ export const Services: React.FC<ServicesProps> = ({
                 <RevealWords
                   segments={[
                     { text: 'Comprehensive' },
-                    { text: 'Dental Care', italic: true, className: 'text-[#7CB342]' },
-                    { text: 'for Every Smile' },
+                    { text: 'Dental Clinic', italic: true, className: 'text-[#7CB342]' },
+                    { text: 'in Coimbatore' },
                   ]}
                 />
               </h2>
             </div>
 
             <p className="max-w-md text-[13px] leading-relaxed text-slate-600 sm:text-base">
-              Explore our full range of treatments planned with clarity, comfort, and
-              attention to your oral health.
+              Explore 17 specialized treatments at our dental clinic in Sundarapuram, planned
+              with clarity, comfort, and attention to your oral health.
             </p>
           </div>
         </div>
@@ -421,7 +418,7 @@ export const Services: React.FC<ServicesProps> = ({
             {/* Cards Track: Curved arch green backdrop following the tilted cards arc */}
             <div
               ref={scrollWrapRef}
-              className="@container relative mt-1 w-full overflow-x-clip pt-9 pb-14 min-[390px]:mt-2 min-[390px]:pt-10 min-[390px]:pb-16 sm:mt-5 sm:pt-14 sm:pb-16 lg:mt-3 lg:pt-10 lg:pb-12 xl:mt-5 xl:pt-12 xl:pb-14"
+              className="@container relative mt-1 w-full touch-pan-y overflow-x-clip pt-9 pb-14 min-[390px]:mt-2 min-[390px]:pt-10 min-[390px]:pb-16 sm:mt-5 sm:pt-14 sm:pb-16 lg:mt-3 lg:pt-10 lg:pb-12 xl:mt-5 xl:pt-12 xl:pb-14"
             >
               <svg
                 ref={curvedBgRef}
@@ -450,8 +447,7 @@ export const Services: React.FC<ServicesProps> = ({
 
               <div
                 ref={trackRef}
-                data-lenis-prevent-horizontal
-                className="services-track no-scrollbar relative z-10 flex w-max gap-4 overflow-visible px-[max(20px,calc(50cqw-148px))] pb-0 will-change-transform sm:gap-5 sm:px-[max(32px,calc(50cqw-167.5px))] lg:px-12"
+                className="services-track relative z-10 flex w-max gap-4 overflow-visible px-[max(20px,calc(50cqw-148px))] pb-0 will-change-transform sm:gap-5 sm:px-[max(32px,calc(50cqw-167.5px))] lg:px-12"
               >
                 {SERVICES.map(renderCard)}
               </div>
@@ -480,10 +476,6 @@ export const Services: React.FC<ServicesProps> = ({
                   />
                 </div>
               </div>
-
-              <p className="services-cue-swipe hidden text-center text-xs font-medium text-[#3E6B1C]">
-                Swipe sideways to explore all {SERVICES.length} services →
-              </p>
             </div>
           </>
         )}
