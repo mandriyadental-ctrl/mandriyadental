@@ -362,6 +362,10 @@ const BlurText: React.FC<BlurTextProps> = ({
     }
     const element = ref.current;
     if (!element) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      const id = window.requestAnimationFrame(() => setPhase('rest'));
+      return () => window.cancelAnimationFrame(id);
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

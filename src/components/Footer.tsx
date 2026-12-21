@@ -69,6 +69,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href={contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                referrerPolicy="no-referrer"
                 aria-label="Follow Mandriya Dental on Instagram (@mandriya_dental)"
                 className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:border-[#C5E1A5]/60 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5E1A5]"
               >

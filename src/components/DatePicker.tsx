@@ -327,7 +327,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             }
             transition={{ duration: reducedMotion ? 0.1 : 0.16, ease: 'easeOut' }}
             style={{ transformOrigin: openUpward ? 'bottom left' : 'top left' }}
-            className={`absolute left-0 z-40 w-full max-h-[calc(100vh-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#7CB342]/25 bg-white p-3.5 shadow-[0_20px_48px_-12px_rgba(24,48,12,0.34)] sm:w-[308px] ${
+            className={`absolute left-0 z-40 w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#7CB342]/25 bg-white p-3.5 shadow-[0_20px_48px_-12px_rgba(24,48,12,0.34)] sm:w-[308px] ${
               openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
             }`}
           >

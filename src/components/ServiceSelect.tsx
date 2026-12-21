@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface ServiceSelectProps {
   id: string;
@@ -10,6 +11,7 @@ interface ServiceSelectProps {
 }
 
 export const ServiceSelect: React.FC<ServiceSelectProps> = ({ id, value, options, onChange }) => {
+  const reducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -112,10 +114,10 @@ export const ServiceSelect: React.FC<ServiceSelectProps> = ({ id, value, options
             data-lenis-prevent
             onWheel={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, y: -6, scaleY: 0.96 }}
-            animate={{ opacity: 1, y: 0, scaleY: 1 }}
-            exit={{ opacity: 0, y: -6, scaleY: 0.96 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scaleY: 0.96 }}
+            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scaleY: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scaleY: 0.96 }}
+            transition={{ duration: reducedMotion ? 0.08 : 0.16, ease: 'easeOut' }}
             style={{ transformOrigin: 'top' }}
             className="absolute left-0 right-0 z-30 mt-1.5 max-h-56 overflow-y-auto overscroll-contain rounded-2xl border border-[#7CB342]/25 bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(24,48,12,0.35)]"
           >

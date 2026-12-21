@@ -130,6 +130,7 @@ export const Contact: React.FC<ContactProps> = ({ onBookClick, reducedMotion }) 
                   href={href}
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noopener noreferrer' : undefined}
+                  referrerPolicy={external ? 'no-referrer' : undefined}
                   className={ctaPillClass}
                 >
                   <span className="flex-1 text-center">{label}</span>
@@ -229,7 +230,8 @@ export const Contact: React.FC<ContactProps> = ({ onBookClick, reducedMotion }) 
                 src={address.googleMapsEmbedUrl}
                 className="h-[240px] w-full border-0 sm:h-[280px] lg:h-full lg:min-h-[360px]"
                 loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
+                sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                referrerPolicy="no-referrer"
               />
             </div>
           </div>

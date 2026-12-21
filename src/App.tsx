@@ -62,9 +62,15 @@ export function App() {
 
       const header = document.querySelector<HTMLElement>('header');
       const headerHeight = header ? header.getBoundingClientRect().height : 80;
+      const isPinnedServices =
+        targetId === 'services' &&
+        !reducedMotion &&
+        (window.innerWidth >= 1024 || window.innerHeight >= 540);
       const targetTop = Math.max(
         0,
-        target.getBoundingClientRect().top + window.scrollY - headerHeight
+        target.getBoundingClientRect().top +
+          window.scrollY -
+          (isPinnedServices ? 0 : headerHeight)
       );
 
       if (lenisRef.current) {
@@ -122,6 +128,7 @@ export function App() {
         onBookClick={() => openBookingModal()}
         onNavigate={scrollToSection}
         preloaderPhase={preloaderPhase}
+        reducedMotion={reducedMotion}
       />
 
       {/* Main Content */}
@@ -190,6 +197,7 @@ export function App() {
                       href={buildWhatsAppLink()}
                       target="_blank"
                       rel="noopener noreferrer"
+                      referrerPolicy="no-referrer"
                       className="rounded-full border border-[#7CB342]/40 bg-[#F1F8E9] px-5 py-2.5 text-sm font-semibold text-[#3E6B1C]"
                     >
                       WhatsApp

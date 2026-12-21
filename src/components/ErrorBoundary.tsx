@@ -77,6 +77,7 @@ export class ErrorBoundary extends React.Component<
               href={buildWhatsAppLink()}
               target="_blank"
               rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
               className="rounded-full border border-[#7CB342]/40 bg-[#F1F8E9] px-5 py-2.5 text-sm font-semibold text-[#3E6B1C] transition-colors hover:bg-[#DCEDC8]"
             >
               WhatsApp

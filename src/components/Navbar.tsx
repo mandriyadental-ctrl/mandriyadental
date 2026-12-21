@@ -10,25 +10,35 @@ interface NavbarProps {
   onBookClick: () => void;
   onNavigate: (href: string) => void;
   preloaderPhase?: PreloaderPhase;
+  reducedMotion?: boolean;
+}
+
+function getSectionElementByHref(href: string): HTMLElement | null {
+  if (!href.startsWith('#')) return null;
+  const id = href.slice(1);
+  return id ? document.getElementById(id) : null;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onBookClick,
   onNavigate,
   preloaderPhase = 'done',
+  reducedMotion: reducedMotionProp,
 }) => {
-  const reducedMotion = useReducedMotion();
+  const systemReducedMotion = useReducedMotion();
+  const reducedMotion = reducedMotionProp ?? systemReducedMotion;
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>(CLINIC_CONFIG.navLinks[0].href);
   const scrollSpyLockUntilRef = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuId = useId();
 
   useEffect(() => {
     const sections = CLINIC_CONFIG.navLinks.map((link) => ({
       href: link.href,
-      el: document.querySelector<HTMLElement>(link.href),
+      el: getSectionElementByHref(link.href),
     }));
 
     let rafId = 0;
@@ -57,7 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       let current: string = CLINIC_CONFIG.navLinks[0].href;
       for (const item of sections) {
-        const sectionEl = item.el ?? document.querySelector<HTMLElement>(item.href);
+        const sectionEl = item.el ?? getSectionElementByHref(item.href);
         if (sectionEl && sectionEl.getBoundingClientRect().top <= probeY) {
           current = item.href;
         }
@@ -87,6 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
+        menuButtonRef.current?.focus({ preventScroll: true });
       }
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -246,8 +257,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="flex items-center gap-2"
         >
           <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={reducedMotion ? undefined : { scale: 1.02 }}
+            whileTap={reducedMotion ? undefined : { scale: 0.98 }}
             type="button"
             onClick={onBookClick}
             className="group inline-flex items-center gap-2.5 rounded-full bg-[#7CB342] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_8px_20px_-6px_rgba(124,179,66,0.55)] transition-colors hover:bg-[#689F38] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7CB342] focus-visible:ring-offset-2 sm:py-2 sm:pl-5 sm:pr-2 sm:text-sm"
@@ -259,6 +270,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </motion.button>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-[#F1F8E9] hover:text-[#558B2F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7CB342] lg:hidden"
@@ -276,10 +288,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         {mobileOpen && (
           <motion.div
             id={mobileMenuId}
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.98 }}
+            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: reducedMotion ? 0.08 : 0.22, ease: 'easeOut' }}
             className="absolute inset-x-3 top-full z-50 mt-1 overflow-hidden rounded-3xl border border-[#7CB342]/20 bg-white/96 p-4 shadow-2xl backdrop-blur-xl sm:inset-x-5 lg:hidden"
           >
             <LayoutGroup id="mobile-nav">

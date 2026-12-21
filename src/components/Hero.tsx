@@ -145,8 +145,8 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, reducedMotion }) => {
               </p>
               <div className="mt-7">
                 <motion.button
-                  whileHover={{ scale: 1.025 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={reducedMotion ? undefined : { scale: 1.025 }}
+                  whileTap={reducedMotion ? undefined : { scale: 0.98 }}
                   type="button"
                   onClick={onBookClick}
                   className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 text-sm font-semibold text-slate-950 shadow-[0_14px_30px_-10px_rgba(24,48,12,0.5)] transition-shadow hover:shadow-[0_18px_36px_-10px_rgba(24,48,12,0.62)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#7CB342]"

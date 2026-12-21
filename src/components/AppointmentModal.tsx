@@ -6,10 +6,12 @@ import { SERVICES } from '../data/services';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import {
   buildAppointmentWhatsAppMessage,
+  isAllowedServiceTitle,
   isAllowedWhatsAppUrl,
   MAX_MESSAGE_LENGTH,
   MAX_NAME_LENGTH,
   MAX_PHONE_INPUT_LENGTH,
+  resolveAllowedService,
   validateAppointmentDate,
   validateAppointmentForm,
   validateFullName,
@@ -90,8 +92,17 @@ function openWhatsAppSecurely(url: string): 'opened' | 'blocked' {
       anchor.click();
       return 'opened';
     } catch {
-      popup.location.replace(url);
-      return 'opened';
+      try {
+        popup.location.replace(url);
+        return 'opened';
+      } catch {
+        try {
+          popup.close();
+        } catch {
+          // Ignore close restrictions on detached popups
+        }
+        return 'blocked';
+      }
     }
   } catch {
     return 'blocked';
@@ -130,8 +141,13 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   const focusFrameRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
-  const service = serviceOverride ?? (initialService || SERVICES[0].title);
-  const isSubmitted = Boolean(submittedUrl);
+  const validInitialService = isAllowedServiceTitle(initialService)
+    ? initialService.trim()
+    : '';
+  const service = resolveAllowedService(serviceOverride ?? validInitialService);
+  const safeSubmittedUrl =
+    submittedUrl && isAllowedWhatsAppUrl(submittedUrl) ? submittedUrl : null;
+  const isSubmitted = Boolean(safeSubmittedUrl);
 
   const clearTimers = useCallback(() => {
     if (stageTimerRef.current !== null) {
@@ -560,7 +576,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               } rounded-[28px] border border-[#7CB342]/20 bg-white p-5 shadow-[0_32px_80px_-20px_rgba(15,23,42,0.35)] focus:outline-none sm:p-8`}
             >
               <AnimatePresence mode="wait">
-                {isSubmitted && submittedUrl ? (
+                {isSubmitted && safeSubmittedUrl ? (
                   <motion.div
                     key="appointment-success"
                     initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 10 }}
@@ -842,9 +858,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                       <motion.a
                         ref={setContinueLinkRef}
-                        href={submittedUrl}
+                        href={safeSubmittedUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        referrerPolicy="no-referrer"
                         onClick={handleManualContinueClick}
                         whileHover={reducedMotion ? undefined : { scale: 1.02 }}
                         whileTap={reducedMotion ? undefined : { scale: 0.98 }}
@@ -904,10 +921,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                           id="appointment-modal-description"
                           className="mt-1 text-xs text-slate-500 sm:text-sm"
                         >
-                          {initialService ? (
+                          {validInitialService ? (
                             <>
                               Choose how you’d like to book{' '}
-                              <span className="font-semibold text-slate-700">{initialService}</span>.
+                              <span className="font-semibold text-slate-700">{validInitialService}</span>.
                             </>
                           ) : (
                             'Choose how you’d like to book your appointment.'

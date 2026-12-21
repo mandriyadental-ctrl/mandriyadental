@@ -1,4 +1,5 @@
 import { CLINIC_CONFIG } from '../data/config';
+import { SERVICES } from '../data/services';
 import {
   formatAppointmentDate,
   isBeforeDay,
@@ -9,6 +10,21 @@ import {
 export const MAX_NAME_LENGTH = 80;
 export const MAX_MESSAGE_LENGTH = 500;
 export const MAX_PHONE_INPUT_LENGTH = 20;
+
+const DEFAULT_SERVICE_TITLE = SERVICES[0].title;
+const ALLOWED_SERVICE_TITLES: ReadonlySet<string> = new Set(
+  SERVICES.map((service) => service.title)
+);
+
+export function isAllowedServiceTitle(value: string): boolean {
+  return ALLOWED_SERVICE_TITLES.has(value.trim());
+}
+
+export function resolveAllowedService(value?: string | null): string {
+  if (!value) return DEFAULT_SERVICE_TITLE;
+  const trimmed = value.trim();
+  return ALLOWED_SERVICE_TITLES.has(trimmed) ? trimmed : DEFAULT_SERVICE_TITLE;
+}
 
 export interface AppointmentFormValues {
   name: string;
@@ -146,30 +162,59 @@ export function validateAppointmentForm(
   return errors;
 }
 
-export function sanitizeWhatsAppField(value: string): string {
+export interface SanitizeWhatsAppOptions {
+  singleLine?: boolean;
+}
+
+export function sanitizeWhatsAppField(
+  value: string,
+  options: SanitizeWhatsAppOptions = {}
+): string {
+  const { singleLine = false } = options;
   let out = '';
   for (let i = 0; i < value.length; i++) {
     const code = value.charCodeAt(i);
-    // Strip unsafe ASCII control chars (preserving \t, \n, \r) and Unicode bidi overrides
+    // Strip unsafe ASCII C0 control chars, DEL, C1 controls, and Unicode bidi/directional controls
     const isUnsafeAsciiControl =
       code <= 0x08 ||
       code === 0x0b ||
       code === 0x0c ||
       (code >= 0x0e && code <= 0x1f) ||
       code === 0x7f;
+    const isC1Control = code >= 0x80 && code <= 0x9f;
     const isBidiControl =
-      (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
-    if (!isUnsafeAsciiControl && !isBidiControl) {
-      out += value[i];
+      code === 0x061c ||
+      code === 0x200e ||
+      code === 0x200f ||
+      (code >= 0x202a && code <= 0x202e) ||
+      (code >= 0x2066 && code <= 0x2069);
+
+    if (isUnsafeAsciiControl || isC1Control || isBidiControl) {
+      continue;
     }
+
+    // Prevent line/header injection inside single-line WhatsApp fields
+    if (singleLine && (code === 0x09 || code === 0x0a || code === 0x0d)) {
+      out += ' ';
+      continue;
+    }
+
+    out += value[i];
   }
-  return out.trim();
+  return singleLine ? out.replace(/\s+/g, ' ').trim() : out.trim();
 }
 
 export function isAllowedWhatsAppUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' && parsed.hostname === 'wa.me';
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.hostname === 'wa.me' &&
+      parsed.port === '' &&
+      parsed.username === '' &&
+      parsed.password === '' &&
+      parsed.pathname === `/${CLINIC_CONFIG.contact.whatsappNumber}`
+    );
   } catch {
     return false;
   }
@@ -178,9 +223,11 @@ export function isAllowedWhatsAppUrl(url: string): boolean {
 export function buildAppointmentWhatsAppMessage(values: AppointmentFormValues): string {
   const trimmedDate = values.preferredDate.trim();
   const formattedDate = trimmedDate ? formatAppointmentDate(trimmedDate) : '';
-  const cleanName = sanitizeWhatsAppField(values.name);
-  const cleanPhone = sanitizeWhatsAppField(values.phone);
-  const cleanService = sanitizeWhatsAppField(values.service);
+  const cleanName = sanitizeWhatsAppField(values.name, { singleLine: true });
+  const cleanPhone = sanitizeWhatsAppField(values.phone, { singleLine: true });
+  const cleanService = sanitizeWhatsAppField(resolveAllowedService(values.service), {
+    singleLine: true,
+  });
   const cleanMessage = sanitizeWhatsAppField(values.message);
 
   const lines = [

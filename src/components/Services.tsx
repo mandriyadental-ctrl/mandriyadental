@@ -1,7 +1,13 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { gsap } from '../lib/gsap';
+import { gsap, ScrollTrigger } from '../lib/gsap';
 import { SERVICES, type DentalService } from '../data/services';
+import {
+  computeActiveServiceIndex,
+  computeCardTilt,
+  computePinnedScrollDistance,
+  formatServiceCounter,
+} from '../utils/servicesScroll';
 import { IconArrowUpRight } from './PremiumIcons';
 import { BotanicalGreenSvgLayers, RevealWords } from './VisualAssets';
 
@@ -9,6 +15,8 @@ interface ServicesProps {
   onSelectService: (serviceTitle: string) => void;
   reducedMotion: boolean;
 }
+
+const INITIAL_COUNTER_LABEL = formatServiceCounter(1, SERVICES.length);
 
 export const Services: React.FC<ServicesProps> = ({
   onSelectService,
@@ -19,9 +27,37 @@ export const Services: React.FC<ServicesProps> = ({
   const scrollWrapRef = useRef<HTMLDivElement>(null);
   const curvedBgRef = useRef<SVGSVGElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const progressFillRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const [eagerImages, setEagerImages] = useState(false);
+
+  // Warm service card images once the section nears the viewport so horizontal scrubbing never flashes blank cards
+  useEffect(() => {
+    if (eagerImages) return;
+    const section = sectionRef.current;
+    if (!section) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      const id = window.requestAnimationFrame(() => setEagerImages(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setEagerImages(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [eagerImages]);
 
   useEffect(() => {
     if (reducedMotion) return;
+
+    let isActive = true;
 
     const ctx = gsap.context(() => {
       // Smooth feathered left-to-right wave reveal for curved green backdrop
@@ -44,85 +80,179 @@ export const Services: React.FC<ServicesProps> = ({
 
       const mm = gsap.matchMedia();
 
-      // Desktop: Horizontal pinned scroll with 3-degree tilt straightening at center
-      mm.add('(min-width: 1024px)', () => {
-        const track = trackRef.current;
-        const pinWrap = pinWrapRef.current;
-        const scrollWrap = scrollWrapRef.current;
-        if (!track || !pinWrap || !scrollWrap) return;
+      // Pinned horizontal scroll with 3.2-degree tilt straightening at center
+      // across desktop and mobile/tablet (with graceful fallback on ultra-short landscape phones)
+      mm.add(
+        {
+          isDesktop: '(min-width: 1024px)',
+          isCompactPinned: '(max-width: 1023.98px) and (min-height: 540px)',
+        },
+        (context) => {
+          const { isDesktop = false, isCompactPinned = false } =
+            context.conditions ?? {};
+          if (!isDesktop && !isCompactPinned) return;
 
-        const cards = gsap.utils.toArray<HTMLElement>('.service-card-item', track);
-        let centerOffset = window.innerWidth / 2;
-        let tiltRange = window.innerWidth * 0.45;
-        let trackBaseLeft = 0;
-        let cardCenters: number[] = [];
-        const prevTransforms = new Array<string>(cards.length).fill('');
+          const track = trackRef.current;
+          const pinWrap = pinWrapRef.current;
+          const scrollWrap = scrollWrapRef.current;
+          if (!track || !pinWrap || !scrollWrap) return;
 
-        const measureCards = () => {
-          centerOffset = window.innerWidth / 2;
-          tiltRange = window.innerWidth * 0.45;
-          trackBaseLeft = scrollWrap.getBoundingClientRect().left + track.offsetLeft;
-          cardCenters = cards.map((card) => card.offsetLeft + card.offsetWidth / 2);
-        };
+          const cards = gsap.utils.toArray<HTMLElement>('.service-card-item', track);
+          let centerOffset = scrollWrap.clientWidth / 2;
+          let tiltRange = isDesktop
+            ? scrollWrap.clientWidth * 0.45
+            : Math.max(scrollWrap.clientWidth * 0.65, 260);
+          const maxAngle = 3.2;
+          const maxYOffset = isDesktop ? 14 : 11;
+          let trackBaseLeft = 0;
+          let cardCenters: number[] = [];
+          const prevTransforms = new Array<string>(cards.length).fill('');
+          let prevActiveIndex = -1;
 
-        const getScrollAmount = () => {
-          const totalWidth = track.scrollWidth;
-          const containerWidth = scrollWrap.clientWidth;
-          return Math.max(0, totalWidth - containerWidth);
-        };
+          const measureCards = () => {
+            const wrapRect = scrollWrap.getBoundingClientRect();
+            const wrapWidth = scrollWrap.clientWidth || wrapRect.width || window.innerWidth;
+            centerOffset = wrapRect.left + wrapWidth / 2;
+            tiltRange = isDesktop
+              ? wrapWidth * 0.45
+              : Math.max(wrapWidth * 0.65, 260);
+            trackBaseLeft = wrapRect.left + track.offsetLeft;
+            cardCenters = cards.map((card) => card.offsetLeft + card.offsetWidth / 2);
+          };
 
-        const updateCardTilts = () => {
-          const trackX = Number(gsap.getProperty(track, 'x')) || 0;
-          const baseX = trackBaseLeft + trackX;
-          for (let i = 0; i < cards.length; i++) {
-            const cardCenter = baseX + cardCenters[i];
-            const norm = Math.max(-1, Math.min(1, (cardCenter - centerOffset) / tiltRange));
-            // Tilts 3.2deg away from center and straightens to 0deg right at center
-            const angle = Math.round(norm * 320) / 100;
-            const yOffset = Math.round(Math.abs(norm) * 140) / 10;
-            const key = `${angle}|${yOffset}`;
-            if (prevTransforms[i] !== key) {
-              prevTransforms[i] = key;
-              cards[i].style.transform = `translate3d(0, ${yOffset}px, 0) rotate(${angle}deg)`;
+          const getScrollAmount = () => {
+            const totalWidth = track.scrollWidth;
+            const containerWidth = scrollWrap.clientWidth;
+            return Math.max(0, totalWidth - containerWidth);
+          };
+
+          const updateProgressUi = (progress: number) => {
+            const clamped = Math.max(0, Math.min(1, progress));
+            if (progressFillRef.current) {
+              const minScale = 1 / Math.max(1, cards.length);
+              const scale = minScale + clamped * (1 - minScale);
+              progressFillRef.current.style.transform = `scaleX(${scale.toFixed(4)})`;
             }
-          }
-        };
+            const activeIndex = computeActiveServiceIndex(clamped, cards.length);
+            if (counterRef.current && activeIndex !== prevActiveIndex) {
+              prevActiveIndex = activeIndex;
+              counterRef.current.textContent = formatServiceCounter(
+                activeIndex,
+                cards.length
+              );
+            }
+          };
 
-        measureCards();
-        updateCardTilts();
+          const updateCardTilts = () => {
+            const trackX = Number(gsap.getProperty(track, 'x')) || 0;
+            const baseX = trackBaseLeft + trackX;
+            for (let i = 0; i < cards.length; i++) {
+              const cardCenter = baseX + cardCenters[i];
+              const { angle, yOffset } = computeCardTilt(
+                cardCenter,
+                centerOffset,
+                tiltRange,
+                maxAngle,
+                maxYOffset
+              );
+              const key = `${angle}|${yOffset}`;
+              if (prevTransforms[i] !== key) {
+                prevTransforms[i] = key;
+                cards[i].style.transform = `translate3d(0, ${yOffset}px, 0) rotate(${angle}deg)`;
+              }
+            }
+          };
 
-        const tween = gsap.to(track, {
-          x: () => -getScrollAmount(),
-          ease: 'none',
-          force3D: true,
-          onUpdate: updateCardTilts,
-          scrollTrigger: {
-            trigger: pinWrap,
-            start: 'top top',
-            end: () => `+=${getScrollAmount()}`,
-            pin: true,
-            scrub: 0.08,
-            anticipatePin: 1,
-            fastScrollEnd: true,
-            invalidateOnRefresh: true,
-            onRefresh: () => {
-              measureCards();
-              updateCardTilts();
+          measureCards();
+          updateCardTilts();
+          updateProgressUi(0);
+
+          const tween = gsap.to(track, {
+            x: () => -getScrollAmount(),
+            ease: 'none',
+            force3D: true,
+            onUpdate: updateCardTilts,
+            scrollTrigger: {
+              trigger: pinWrap,
+              start: 'top top',
+              end: () =>
+                `+=${computePinnedScrollDistance(getScrollAmount(), isDesktop)}`,
+              pin: true,
+              scrub: isDesktop ? 0.08 : 0.12,
+              anticipatePin: 1,
+              fastScrollEnd: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                updateProgressUi(self.progress);
+              },
+              onRefresh: (self) => {
+                measureCards();
+                updateCardTilts();
+                updateProgressUi(self.progress);
+              },
             },
-          },
-        });
-
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-          cards.forEach((card) => {
-            card.style.transform = '';
           });
-        };
-      });
+
+          const scrollTrigger = tween.scrollTrigger ?? null;
+
+          // Keep keyboard-focused cards scrolled into view while pinned
+          const onTrackFocusIn = (event: FocusEvent) => {
+            const target = event.target;
+            if (!(target instanceof HTMLElement)) return;
+            try {
+              if (!target.matches(':focus-visible')) return;
+            } catch {
+              return;
+            }
+
+            const card = target.closest<HTMLElement>('.service-card-item');
+            if (!card || !scrollTrigger) return;
+            const index = cards.indexOf(card);
+            if (index < 0) return;
+
+            const scrollAmount = getScrollAmount();
+            if (scrollAmount <= 0) return;
+
+            const desiredTrackX = Math.max(
+              0,
+              Math.min(scrollAmount, trackBaseLeft + cardCenters[index] - centerOffset)
+            );
+            const progress = desiredTrackX / scrollAmount;
+            const targetScrollY =
+              scrollTrigger.start + progress * (scrollTrigger.end - scrollTrigger.start);
+            window.scrollTo({ top: targetScrollY, behavior: 'auto' });
+          };
+
+          track.addEventListener('focusin', onTrackFocusIn);
+
+          return () => {
+            track.removeEventListener('focusin', onTrackFocusIn);
+            tween.scrollTrigger?.kill();
+            tween.kill();
+            gsap.set(track, { clearProps: 'transform' });
+            cards.forEach((card) => {
+              card.style.transform = '';
+            });
+            if (progressFillRef.current) {
+              progressFillRef.current.style.transform = '';
+            }
+          };
+        }
+      );
     }, sectionRef);
 
-    return () => ctx.revert();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (isActive) {
+          ScrollTrigger.refresh();
+        }
+      });
+    }
+
+    return () => {
+      isActive = false;
+      ctx.revert();
+    };
   }, [reducedMotion]);
 
   const renderCard = (service: DentalService) => {
@@ -134,25 +264,25 @@ export const Services: React.FC<ServicesProps> = ({
         className={
           reducedMotion
             ? 'service-card-item relative flex h-[430px] w-full flex-col overflow-hidden rounded-[24px] border border-[#7CB342]/20 bg-white shadow-[0_18px_40px_-16px_rgba(36,74,14,0.2)] sm:h-[450px] lg:h-[460px]'
-            : 'service-card-item relative flex h-[430px] w-[300px] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] will-change-transform sm:h-[450px] sm:w-[335px] lg:h-[446px] lg:w-[355px] xl:h-[466px] xl:w-[365px]'
+            : 'service-card-item relative flex h-[clamp(356px,50svh,430px)] w-[min(296px,calc(100cqw-40px))] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] sm:h-[450px] sm:w-[335px] lg:h-[446px] lg:w-[355px] xl:h-[466px] xl:w-[365px]'
         }
       >
         {/* Top Text Content */}
-        <div className="relative z-10 min-h-[134px] px-6 pt-5 pb-2 sm:min-h-[142px]">
-          <span className="font-display text-sm font-semibold tracking-wider text-[#558B2F]">
+        <div className="relative z-10 min-h-[124px] px-5 pt-4 pb-1.5 sm:min-h-[142px] sm:px-6 sm:pt-5 sm:pb-2">
+          <span className="font-display text-xs font-semibold tracking-wider text-[#558B2F] sm:text-sm">
             {service.number}
           </span>
 
-          <h3 className="mt-1 font-display text-[1.32rem] font-semibold leading-snug tracking-tight text-slate-900 sm:text-2xl lg:text-[1.35rem] xl:text-2xl">
+          <h3 className="mt-0.5 font-display text-[1.2rem] font-semibold leading-snug tracking-tight text-slate-900 sm:mt-1 sm:text-2xl lg:text-[1.35rem] xl:text-2xl">
             {service.title}
           </h3>
-          <p className="mt-1.5 text-[13px] leading-[1.48] text-slate-600 sm:text-[13.5px]">
+          <p className="mt-1 text-[12.5px] leading-[1.44] text-slate-600 sm:mt-1.5 sm:text-[13.5px] sm:leading-[1.48]">
             {service.description}
           </p>
         </div>
 
         {/* Full-Bleed Service Photo with Feathered Top Fade & Signature Green Wave */}
-        <div className="relative mt-1 min-h-0 w-full flex-1 overflow-hidden bg-white">
+        <div className="relative mt-1 min-h-0 w-full flex-1 overflow-hidden bg-[#F1F8E9]">
           <img
             src={service.image}
             alt={`${service.title} at Mandriya Dental Clinic, Sundarapuram, Coimbatore`}
@@ -161,7 +291,7 @@ export const Services: React.FC<ServicesProps> = ({
             className={`h-full w-full object-cover ${
               service.imagePosition ?? 'object-center'
             }`}
-            loading="lazy"
+            loading={eagerImages ? 'eager' : 'lazy'}
             decoding="async"
           />
 
@@ -197,7 +327,7 @@ export const Services: React.FC<ServicesProps> = ({
         </div>
 
         {/* Bottom CTA Row */}
-        <div className="relative z-10 mt-auto flex items-center bg-white px-5 pt-2 pb-4 sm:px-6 sm:pt-2.5 sm:pb-5">
+        <div className="relative z-10 mt-auto flex items-center bg-white px-5 pt-2 pb-3.5 sm:px-6 sm:pt-2.5 sm:pb-5">
           <motion.button
             whileHover={reducedMotion ? undefined : { scale: 1.02 }}
             whileTap={reducedMotion ? undefined : { scale: 0.98 }}
@@ -225,24 +355,24 @@ export const Services: React.FC<ServicesProps> = ({
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className={reducedMotion ? 'relative py-14 sm:py-20' : 'relative pt-8 pb-16 lg:py-0'}
+      className={reducedMotion ? 'relative py-14 sm:py-20' : 'relative py-0'}
     >
       <div
         ref={pinWrapRef}
         className={
           reducedMotion
             ? 'flex flex-col'
-            : 'flex flex-col justify-center lg:min-h-screen lg:justify-start lg:overflow-hidden lg:pt-24 lg:pb-6'
+            : 'services-pin-wrap flex min-h-[100svh] flex-col justify-center overflow-hidden pt-[88px] pb-3 sm:pt-24 sm:pb-6 lg:min-h-screen lg:justify-start lg:pt-24 lg:pb-6'
         }
       >
         {/* Section Header */}
         <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-2 sm:gap-4 md:flex-row md:items-end">
             <div>
               <h2
                 id="services-heading"
                 data-reveal-heading
-                className="font-display text-3xl font-semibold leading-[1.1] tracking-tight text-slate-900 sm:text-4xl xl:text-5xl"
+                className="font-display text-[1.7rem] font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-4xl xl:text-5xl"
               >
                 <RevealWords
                   segments={[
@@ -254,7 +384,7 @@ export const Services: React.FC<ServicesProps> = ({
               </h2>
             </div>
 
-            <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="max-w-md text-[13px] leading-relaxed text-slate-600 sm:text-base">
               Explore our full range of treatments planned with clarity, comfort, and
               attention to your oral health.
             </p>
@@ -274,7 +404,7 @@ export const Services: React.FC<ServicesProps> = ({
             {/* Cards Track: Curved arch green backdrop following the tilted cards arc */}
             <div
               ref={scrollWrapRef}
-              className="relative mt-6 w-full overflow-hidden py-14 sm:py-16 lg:mt-5 lg:py-12 xl:mt-8 xl:py-16"
+              className="@container relative mt-2 w-full overflow-hidden py-6 sm:mt-5 sm:py-12 lg:mt-5 lg:py-12 xl:mt-8 xl:py-16"
             >
               <svg
                 ref={curvedBgRef}
@@ -303,15 +433,40 @@ export const Services: React.FC<ServicesProps> = ({
 
               <div
                 ref={trackRef}
-                className="no-scrollbar relative z-10 flex gap-5 overflow-x-auto px-5 pb-4 snap-x snap-mandatory sm:px-8 lg:w-max lg:overflow-visible lg:px-12 lg:pb-4 will-change-transform"
+                className="services-track no-scrollbar relative z-10 flex w-max gap-4 overflow-visible px-[max(20px,calc(50cqw-148px))] pb-3 will-change-transform sm:gap-5 sm:px-[max(32px,calc(50cqw-167.5px))] lg:px-12 lg:pb-4"
               >
                 {SERVICES.map(renderCard)}
               </div>
             </div>
 
-            <p className="relative z-10 px-5 pt-2 pb-2 text-center text-xs font-medium text-[#3E6B1C] sm:px-8 lg:hidden">
-              Swipe sideways to explore all {SERVICES.length} services →
-            </p>
+            {/* Mobile & Tablet Live Scroll Progress Cue */}
+            <div className="relative z-10 mx-auto w-full max-w-[360px] px-5 pt-1 pb-1 sm:max-w-[420px] sm:px-8 lg:hidden">
+              <div className="services-cue-scroll flex flex-col items-center gap-1.5">
+                <div className="flex w-full items-center justify-between text-xs font-medium text-[#3E6B1C]">
+                  <span>Scroll to explore all {SERVICES.length} services</span>
+                  <span
+                    ref={counterRef}
+                    className="font-display font-semibold tabular-nums text-[#558B2F]"
+                  >
+                    {INITIAL_COUNTER_LABEL}
+                  </span>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="h-1 w-full overflow-hidden rounded-full bg-[#7CB342]/20"
+                >
+                  <div
+                    ref={progressFillRef}
+                    style={{ transform: `scaleX(${(1 / SERVICES.length).toFixed(4)})` }}
+                    className="h-full w-full origin-left rounded-full bg-[#7CB342]"
+                  />
+                </div>
+              </div>
+
+              <p className="services-cue-swipe hidden text-center text-xs font-medium text-[#3E6B1C]">
+                Swipe sideways to explore all {SERVICES.length} services →
+              </p>
+            </div>
           </>
         )}
       </div>
