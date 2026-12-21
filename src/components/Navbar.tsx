@@ -150,8 +150,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         }
         className={`mx-auto flex w-full items-center justify-between rounded-full border px-3 py-2 sm:px-5 sm:py-2.5 transition-colors duration-300 ${
           scrolled
-            ? 'border-[#7CB342]/30 bg-white/95 shadow-[0_12px_36px_-10px_rgba(124,179,66,0.22)] backdrop-blur-xl'
-            : 'border-white/80 bg-white/92 shadow-[0_8px_24px_-10px_rgba(46,79,22,0.12)] backdrop-blur-lg'
+            ? 'border-[#7CB342]/30 bg-white/95 shadow-[0_12px_36px_-10px_rgba(124,179,66,0.22)] backdrop-blur-md lg:backdrop-blur-xl'
+            : 'border-white/80 bg-white/92 shadow-[0_8px_24px_-10px_rgba(46,79,22,0.12)] backdrop-blur-sm lg:backdrop-blur-lg'
         }`}
       >
         {/* Left: Clinic Logo */}

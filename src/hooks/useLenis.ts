@@ -39,7 +39,12 @@ export function useLenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      syncTouch: true,
+      syncTouchLerp: 0.075,
+      touchInertiaExponent: 1.65,
+      touchMultiplier: 1.15,
+      overscroll: true,
+      respectReducedMotion: true,
     });
 
     lenisRef.current = lenis;
@@ -56,7 +61,8 @@ export function useLenis({
       lenis.raf(time * 1000);
     };
 
-    gsap.ticker.add(tickerFn);
+    // Prioritize Lenis RAF before GSAP tween rendering to eliminate 1-frame scroll-vs-pin lag
+    gsap.ticker.add(tickerFn, false, true);
     gsap.ticker.lagSmoothing(0);
     ScrollTrigger.refresh();
 

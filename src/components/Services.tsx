@@ -62,13 +62,19 @@ export const Services: React.FC<ServicesProps> = ({
     const ctx = gsap.context(() => {
       // Smooth feathered left-to-right wave reveal for curved green backdrop
       if (curvedBgRef.current && scrollWrapRef.current) {
+        const curvedBg = curvedBgRef.current;
         gsap.fromTo(
-          curvedBgRef.current,
+          curvedBg,
           { '--mask-x': '100%' },
           {
             '--mask-x': '0%',
             duration: 1.6,
             ease: 'power2.inOut',
+            onComplete: () => {
+              // Drop alpha mask once fully revealed to avoid per-frame mobile GPU mask compositing
+              curvedBg.style.webkitMaskImage = 'none';
+              curvedBg.style.maskImage = 'none';
+            },
             scrollTrigger: {
               trigger: scrollWrapRef.current,
               start: 'top 82%',
@@ -98,10 +104,12 @@ export const Services: React.FC<ServicesProps> = ({
           if (!track || !pinWrap || !scrollWrap) return;
 
           const cards = gsap.utils.toArray<HTMLElement>('.service-card-item', track);
-          let centerOffset = scrollWrap.clientWidth / 2;
+          let wrapWidth = scrollWrap.clientWidth || window.innerWidth;
+          let centerOffset = wrapWidth / 2;
           let tiltRange = isDesktop
-            ? scrollWrap.clientWidth * 0.45
-            : Math.max(scrollWrap.clientWidth * 0.65, 260);
+            ? wrapWidth * 0.45
+            : Math.max(wrapWidth * 0.65, 260);
+          let cullRadius = wrapWidth / 2 + 320;
           const maxAngle = 3.2;
           const maxYOffset = isDesktop ? 14 : 11;
           let trackBaseLeft = 0;
@@ -111,11 +119,12 @@ export const Services: React.FC<ServicesProps> = ({
 
           const measureCards = () => {
             const wrapRect = scrollWrap.getBoundingClientRect();
-            const wrapWidth = scrollWrap.clientWidth || wrapRect.width || window.innerWidth;
+            wrapWidth = scrollWrap.clientWidth || wrapRect.width || window.innerWidth;
             centerOffset = wrapRect.left + wrapWidth / 2;
             tiltRange = isDesktop
               ? wrapWidth * 0.45
               : Math.max(wrapWidth * 0.65, 260);
+            cullRadius = wrapWidth / 2 + 320;
             trackBaseLeft = wrapRect.left + track.offsetLeft;
             cardCenters = cards.map((card) => card.offsetLeft + card.offsetWidth / 2);
           };
@@ -148,6 +157,14 @@ export const Services: React.FC<ServicesProps> = ({
             const baseX = trackBaseLeft + trackX;
             for (let i = 0; i < cards.length; i++) {
               const cardCenter = baseX + cardCenters[i];
+              // Release GPU layer on cards far outside the viewport
+              if (Math.abs(cardCenter - centerOffset) > cullRadius) {
+                if (prevTransforms[i] !== 'off') {
+                  prevTransforms[i] = 'off';
+                  cards[i].style.transform = '';
+                }
+                continue;
+              }
               const { angle, yOffset } = computeCardTilt(
                 cardCenter,
                 centerOffset,
@@ -178,7 +195,7 @@ export const Services: React.FC<ServicesProps> = ({
               end: () =>
                 `+=${computePinnedScrollDistance(getScrollAmount(), isDesktop)}`,
               pin: true,
-              scrub: isDesktop ? 0.08 : 0.12,
+              scrub: isDesktop ? 0.08 : 0.22,
               anticipatePin: 1,
               fastScrollEnd: true,
               invalidateOnRefresh: true,
@@ -264,7 +281,7 @@ export const Services: React.FC<ServicesProps> = ({
         className={
           reducedMotion
             ? 'service-card-item relative flex h-[430px] w-full flex-col overflow-hidden rounded-[24px] border border-[#7CB342]/20 bg-white shadow-[0_18px_40px_-16px_rgba(36,74,14,0.2)] sm:h-[450px] lg:h-[460px]'
-            : 'service-card-item relative flex h-[clamp(356px,50svh,430px)] w-[min(296px,calc(100cqw-40px))] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] sm:h-[450px] sm:w-[335px] lg:h-[446px] lg:w-[355px] xl:h-[466px] xl:w-[365px]'
+            : 'service-card-item relative flex h-[clamp(344px,47svh,412px)] w-[min(296px,calc(100cqw-40px))] shrink-0 snap-center flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white shadow-[0_18px_36px_-12px_rgba(22,50,8,0.34),0_6px_14px_-6px_rgba(36,74,14,0.2)] sm:h-[450px] sm:w-[335px] sm:shadow-[0_22px_48px_-12px_rgba(22,50,8,0.36),0_8px_18px_-6px_rgba(36,74,14,0.22)] lg:h-[446px] lg:w-[355px] xl:h-[466px] xl:w-[365px]'
         }
       >
         {/* Top Text Content */}
@@ -362,7 +379,7 @@ export const Services: React.FC<ServicesProps> = ({
         className={
           reducedMotion
             ? 'flex flex-col'
-            : 'services-pin-wrap flex min-h-[100svh] flex-col justify-center overflow-hidden pt-[88px] pb-3 sm:pt-24 sm:pb-6 lg:min-h-screen lg:justify-start lg:pt-24 lg:pb-6'
+            : 'services-pin-wrap flex min-h-[100svh] flex-col justify-center overflow-hidden pt-[84px] pb-3 sm:pt-24 sm:pb-6 lg:min-h-screen lg:justify-start lg:pt-24 lg:pb-6'
         }
       >
         {/* Section Header */}
@@ -404,7 +421,7 @@ export const Services: React.FC<ServicesProps> = ({
             {/* Cards Track: Curved arch green backdrop following the tilted cards arc */}
             <div
               ref={scrollWrapRef}
-              className="@container relative mt-2 w-full overflow-hidden py-6 sm:mt-5 sm:py-12 lg:mt-5 lg:py-12 xl:mt-8 xl:py-16"
+              className="@container relative mt-1 w-full overflow-x-clip pt-9 pb-14 min-[390px]:mt-2 min-[390px]:pt-10 min-[390px]:pb-16 sm:mt-5 sm:pt-14 sm:pb-16 lg:mt-5 lg:py-12 xl:mt-8 xl:py-16"
             >
               <svg
                 ref={curvedBgRef}
@@ -427,13 +444,14 @@ export const Services: React.FC<ServicesProps> = ({
               >
                 <BotanicalGreenSvgLayers
                   height={520}
-                  clipPathD="M0,44 Q720,-22 1440,44 L1440,504 Q720,438 0,504 Z"
+                  clipPathD="M0,42 Q720,-20 1440,42 L1440,512 Q720,456 0,512 Z"
                 />
               </svg>
 
               <div
                 ref={trackRef}
-                className="services-track no-scrollbar relative z-10 flex w-max gap-4 overflow-visible px-[max(20px,calc(50cqw-148px))] pb-3 will-change-transform sm:gap-5 sm:px-[max(32px,calc(50cqw-167.5px))] lg:px-12 lg:pb-4"
+                data-lenis-prevent-horizontal
+                className="services-track no-scrollbar relative z-10 flex w-max gap-4 overflow-visible px-[max(20px,calc(50cqw-148px))] pb-0 will-change-transform sm:gap-5 sm:px-[max(32px,calc(50cqw-167.5px))] lg:px-12 lg:pb-4"
               >
                 {SERVICES.map(renderCard)}
               </div>
@@ -458,7 +476,7 @@ export const Services: React.FC<ServicesProps> = ({
                   <div
                     ref={progressFillRef}
                     style={{ transform: `scaleX(${(1 / SERVICES.length).toFixed(4)})` }}
-                    className="h-full w-full origin-left rounded-full bg-[#7CB342]"
+                    className="h-full w-full origin-left rounded-full bg-[#7CB342] will-change-transform"
                   />
                 </div>
               </div>
