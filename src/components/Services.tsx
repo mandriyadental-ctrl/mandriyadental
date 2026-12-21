@@ -188,20 +188,20 @@ export const Services: React.FC<ServicesProps> = ({
             x: () => -getScrollAmount(),
             ease: 'none',
             force3D: true,
-            onUpdate: updateCardTilts,
+            onUpdate(this: gsap.core.Tween) {
+              updateCardTilts();
+              updateProgressUi(this.progress());
+            },
             scrollTrigger: {
               trigger: pinWrap,
               start: 'top top',
               end: () =>
                 `+=${computePinnedScrollDistance(getScrollAmount(), isDesktop)}`,
               pin: true,
-              scrub: isDesktop ? 0.08 : 0.22,
+              scrub: isDesktop ? 0.08 : 0.55,
               anticipatePin: 1,
               fastScrollEnd: true,
               invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                updateProgressUi(self.progress);
-              },
               onRefresh: (self) => {
                 measureCards();
                 updateCardTilts();

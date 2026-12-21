@@ -1,11 +1,20 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '../lib/gsap';
+
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
 
 interface UseLenisOptions {
   disabled?: boolean;
   paused?: boolean;
   onVelocity?: (velocity: number) => void;
+}
+
+function getIsDesktopViewport(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
 }
 
 export function useLenis({
@@ -16,6 +25,19 @@ export function useLenis({
   const lenisRef = useRef<Lenis | null>(null);
   const pausedRef = useRef(paused);
   const onVelocityRef = useRef(onVelocity);
+  const [isDesktop, setIsDesktop] = useState(getIsDesktopViewport);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mq = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     onVelocityRef.current = onVelocity;
@@ -32,18 +54,20 @@ export function useLenis({
     }
   }, [paused]);
 
+  const shouldEnableLenis = !disabled && isDesktop;
+
   useEffect(() => {
-    if (disabled) return;
+    if (!shouldEnableLenis) {
+      onVelocityRef.current?.(0);
+      ScrollTrigger.refresh();
+      return;
+    }
 
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      syncTouch: true,
-      syncTouchLerp: 0.075,
-      touchInertiaExponent: 1.65,
-      touchMultiplier: 1.15,
-      overscroll: true,
+      syncTouch: false,
       respectReducedMotion: true,
     });
 
@@ -70,8 +94,9 @@ export function useLenis({
       gsap.ticker.remove(tickerFn);
       lenis.destroy();
       lenisRef.current = null;
+      onVelocityRef.current?.(0);
     };
-  }, [disabled]);
+  }, [shouldEnableLenis]);
 
   return lenisRef;
 }
